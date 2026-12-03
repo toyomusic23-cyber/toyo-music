@@ -107,6 +107,7 @@ const SONGS = [
   { key:"sokkade", title:"そっかで終わる", mood:"UK garage rap", spotifyId:"10IAV5ZDw6S78knnN3eDRD" },
   { key:"zenzenheta", title:"全然が下手", mood:"neo-disco funk rap", spotifyId:"2LQ5vKu3R8TMx3F4tNUqax" },
   { key:"shiawasemake", title:"幸せ負け", mood:"6/8 piano soul ballad", spotifyId:"13Kgs8u6pTljPdpAlJGfBs" },
+  { key:"kashinige", title:"貸し逃げ", mood:"orchestral shuffle soul pop", spotifyId:"62QwXQSLDEoT5RGKoSvL2K" },
   { key:"coinlaundry", title:"夜のコインランドリー", mood:"minimal emotional pop",
     spotifyId:"25cGbl0VWBbzOahzYLoSVI", appleUrl:"https://music.apple.com/jp/album/%E5%A4%9C%E3%81%AE%E3%82%B3%E3%82%A4%E3%83%B3%E3%83%A9%E3%83%B3%E3%83%89%E3%83%AA%E3%83%BC/6775728890?i=6775728891", featured:true },
 ];
@@ -210,6 +211,7 @@ const SONG_META = {
   "sokkade": {"preview": true},
   "zenzenheta": {"preview": true},
   "shiawasemake": {"preview": true},
+  "kashinige": {"preview": true},
   "coinlaundry": {"scene": ["night"], "time": ["night"], "line": "洗濯物と、まだ捨てられない気持ちが一緒に回る夜の歌", "pick": 1, "rank": 1, "preview": true, "spotifyId": "25cGbl0VWBbzOahzYLoSVI", "appleUrl": "https://music.apple.com/jp/album/%E5%A4%9C%E3%81%AE%E3%82%B3%E3%82%A4%E3%83%B3%E3%83%A9%E3%83%B3%E3%83%89%E3%83%AA%E3%83%BC/6775728890?i=6775728891", "youtubeUrl": "https://music.youtube.com/playlist?list=OLAK5uy_l974xpscjhoqdBgnzTNv935oqLUPxlWDo", "amazonUrl": "https://music.amazon.co.jp/albums/B0H3D1P1SK"}
 };
 Object.assign(ARTIST_LINKS, {"apple": "https://music.apple.com/jp/artist/toyo/6779991937", "youtube": "https://music.youtube.com/channel/UC1kZ_lJTKYvof_bPutbfoWg"});
