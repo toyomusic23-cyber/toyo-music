@@ -741,7 +741,7 @@
 
   /* ---- 新曲（ゆっくり流れる帯・止められる・画面外では止まる） ---- */
   const newSec = $('#new'), rail = $('#rail'), railTrack = $('#railTrack'), railToggle = $('#railToggle');
-  const newSongs = () => order.filter(s => s.isNew);
+  const newSongs = () => (typeof NEW_SONGS !== 'undefined' ? NEW_SONGS.map(k => byKey.get(k)).filter(Boolean) : order.filter(s => s.isNew));   // 新しい順
   let rebuildRail = null;
   if (rail && railTrack) {
     if (!newSongs().length) newSec && (newSec.hidden = true);

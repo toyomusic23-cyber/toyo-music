@@ -218,6 +218,11 @@ Object.assign(ARTIST_LINKS, {"apple": "https://music.apple.com/jp/artist/toyo/67
 SONGS.forEach(s => { const m = SONG_META[s.key]; if (m) for (const k in m) if (s[k] == null) s[k] = m[k]; });
 // ==== /build:meta ====
 
+// 新曲（2026-12-08 直し・Toyo「新曲のところ変わってなくない？」）: 「新曲」の欄と NEW の印は、このリストの曲だけに出す（新しい順・12曲まで）。
+// 前は 10 月に手で付けた isNew の印のままで、その後に載せた曲が新曲に出なかった。曲を載せたら先頭に足し、13曲目以降を消す（release-onboard.md の手順4）。
+const NEW_SONGS = ["kashinige", "shiawasemake", "zenzenheta", "sokkade", "sukinakuse", "onajigaitai", "mukatsuku", "kiribanashi", "yujindaihyo", "yametakuse", "ureshikuya", "kiitekure"];
+SONGS.forEach(s => { s.isNew = NEW_SONGS.includes(s.key); });
+
 // ---- リンク生成（直リンク or 検索フォールバック）----
 function q(s){ return encodeURIComponent(s + " " + ARTIST); }
 function links(s){
