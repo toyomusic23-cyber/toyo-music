@@ -364,6 +364,13 @@ html.imgfade .card-art img.loaded,html.imgfade .rail-card img.loaded,html.imgfad
 .song-mv h2{font-family:var(--display);font-size:13px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:16px}
 .song-lyrics h2{font-family:var(--display);font-size:13px;letter-spacing:.22em;color:var(--accent);font-weight:700}
 .song-lyrics pre{font-family:inherit;white-space:pre-wrap;font-size:16px;line-height:2.05;margin-top:16px;color:#dcd8d0}
+.song-intro{font-size:16px;line-height:1.9;margin-top:12px;color:#dcd8d0}
+/* 場面の入口ページ（scene/<場面>/）とそこへのリンク（2026-12-25） */
+.scene-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+a.chip:hover{border-color:var(--paper)}
+.scene-head{margin-top:18px}
+[data-page="scene"] .song{padding-bottom:clamp(56px,8vw,96px)}
+.card-line{display:block;font-size:13px;line-height:1.6;color:var(--dim);margin-top:2px}
 .related{margin-top:clamp(56px,8vw,96px)}
 .related .catalog{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){
@@ -378,7 +385,7 @@ html.imgfade .card-art img.loaded,html.imgfade .rail-card img.loaded,html.imgfad
 .doc a{text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- JS が動かない時: JS でしか動かない部分は隠し、静的な曲リンク一覧を出す ---------- */
-html:not(.js) #scenes,html:not(.js) #new,html:not(.js) .view-switch,html:not(.js) #now,html:not(.js) #chips,html:not(.js) #start{display:none}
+html:not(.js) #sceneGrid,html:not(.js) #scenes .sec-sub,html:not(.js) #new,html:not(.js) .view-switch,html:not(.js) #now,html:not(.js) #chips,html:not(.js) #start{display:none}
 .static-list{list-style:none;columns:2;column-gap:24px;margin-top:8px}
 .static-list li{break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 html.js .static-list{display:none}

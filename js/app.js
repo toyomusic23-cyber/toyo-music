@@ -1,5 +1,5 @@
 /* Toyo — Official サイトの動き（2026-09-26 刷新）
- * ページ: body[data-page] = home | song | doc。曲ページは body[data-key] と data-root="../../"
+ * ページ: body[data-page] = home | song | scene | doc。曲ページは body[data-key] と data-root="../../"
  * データ: js/songs.js（SONGS・ARTIST_LINKS・SCENES・MOTION）。歌詞 js/lyrics.js は必要になった時だけ読む
  * 計測: GTM dataLayer（platform_click / song_view / lyric_view / follow_click / hero_cta ＋ preview_play / scene_select）
  * 曲へのリンクは本物の <a href="song/<key>/">（検索エンジン・長押し・新しいタブで開ける）。普通のクリックだけ詳細シートを開く
@@ -489,6 +489,7 @@
     syncPlay();
     return;
   }
+  if (PAGE === 'scene') { lists.all = $$('.card[data-key]').map(el => byKey.get(el.dataset.key)).filter(Boolean); syncPlay(); }   // 場面の入口ページ: 続けて試聴はその場面の曲だけ
   if (PAGE !== 'home') { wireImgs(); return; }
 
   /* ================= トップページ ================= */

@@ -1,0 +1,19 @@
+# Toyo（とよ）
+
+> Toyo（とよ）の公式音楽サイト。全92曲の試聴・歌詞・配信リンクを載せています。
+
+## 場面・気持ちで選ぶ
+- [夜ひとりで聴きたい曲](https://toyomusic23-cyber.github.io/toyo-music/scene/night/): 眠れない夜や、ひとりの帰り道に合う曲を集めました。
+- [失恋した時に聴きたい曲](https://toyomusic23-cyber.github.io/toyo-music/scene/heartbreak/): 別れたあとや、好きと言えないまま終わる片想いを歌った曲を集めました。
+- [恋をしている時に聴きたい曲](https://toyomusic23-cyber.github.io/toyo-music/scene/love/): 片想いや、恋人との何気ない時間を歌った曲を集めました。
+- [感情に浸りたい時に聴く曲](https://toyomusic23-cyber.github.io/toyo-music/scene/feel/): 言えなかった気持ちや、忘れられない記憶をたどる曲を集めました。
+- [気分を上げたい時に聴く曲](https://toyomusic23-cyber.github.io/toyo-music/scene/boost/): もう一度動き出したい時に、背中を押してくれる曲を集めました。
+- [作業・集中したい時に聴く曲](https://toyomusic23-cyber.github.io/toyo-music/scene/focus/): 作業や勉強のあいだに流したい曲を集めました。
+- [移動中・ドライブで聴きたい曲](https://toyomusic23-cyber.github.io/toyo-music/scene/move/): 通勤や通学、夜のドライブに合う曲を集めました。
+- [朝に聴きたい曲](https://toyomusic23-cyber.github.io/toyo-music/scene/morning/): 一日のはじまりや、新しい一歩の前に合う曲を集めました。
+
+## 公式ページ
+- [全曲の一覧](https://toyomusic23-cyber.github.io/toyo-music/)
+- [Spotify](https://open.spotify.com/artist/14ufu3sDbRaXw7UFnVp6H3)
+- [Apple Music](https://music.apple.com/jp/artist/toyo/6779991937)
+- [曲ごとのページの一覧](https://toyomusic23-cyber.github.io/toyo-music/sitemap.xml)
