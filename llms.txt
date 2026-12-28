@@ -14,6 +14,7 @@
 
 ## 公式ページ
 - [全曲の一覧](https://toyomusic23-cyber.github.io/toyo-music/)
+- [English: all songs with romaji and English lyrics](https://toyomusic23-cyber.github.io/toyo-music/en/)
 - [Spotify](https://open.spotify.com/artist/14ufu3sDbRaXw7UFnVp6H3)
 - [Apple Music](https://music.apple.com/jp/artist/toyo/6779991937)
 - [曲ごとのページの一覧](https://toyomusic23-cyber.github.io/toyo-music/sitemap.xml)

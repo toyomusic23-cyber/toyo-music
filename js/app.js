@@ -32,6 +32,8 @@
   if (typeof SONGS === 'undefined') return;   // 曲データが読めない時は何もしない（静的な表示のまま・画像も隠さない）
   html.classList.add('js');
 
+  const EN = html.lang === 'en';                          // 英語のページ（/en/）。画面に出す言葉と曲ページの行き先だけを切り替える
+  const say = (ja, en) => (EN ? en : ja);
   const MOMENT = html.dataset.moment || 'night';
   const MOMENT_JA = { morning: '朝', day: '昼', evening: '夕方', night: '夜' };
   const SCN = typeof SCENES !== 'undefined' ? SCENES : {};
@@ -46,7 +48,7 @@
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const art = (s, size = 640) => `${ROOT}covers/${s.key}-${size}.webp`;
   const artJpg = s => `${ROOT}covers/${s.key}-640.jpg`;
-  const songHref = s => `${ROOT}song/${s.key}/`;
+  const songHref = s => `${ROOT}${EN ? 'en/' : ''}song/${s.key}/`;
   const direct = s => !!(s.spotifyId || s.appleUrl);
   const waiting = s => !!s.isNew && !direct(s);          // 新曲でストア未反映＝配信準備中
   const canPreview = s => !!s.preview;
@@ -99,7 +101,7 @@
     return `<div class="mv-frame" data-mv="${s.key}" style="aspect-ratio:${m.w}/${m.h}">
       <img class="mv-poster" src="${ROOT}media/mv-${s.key}.webp" alt="" decoding="async">
       ${loop ? `<video class="mv-loop" src="${ROOT}media/mv-${s.key}-loop.mp4" muted playsinline loop autoplay preload="metadata" aria-hidden="true" tabindex="-1"></video>` : ''}
-      <button class="mv-play" type="button" data-mv-play="${s.key}" data-loc="${loc}" aria-label="MV を見る ${mmss(m.sec)}（${esc(s.title)}・音が出ます）"><span class="mv-play-i">${ICON_PLAY}</span><span class="mv-play-t">MV を見る<span class="mv-dur">${mmss(m.sec)}</span></span></button>
+      <button class="mv-play" type="button" data-mv-play="${s.key}" data-loc="${loc}" aria-label="${say(`MV を見る ${mmss(m.sec)}（${esc(s.title)}・音が出ます）`, `Watch the music video, ${mmss(m.sec)} (${esc(s.title)}, with sound)`)}"><span class="mv-play-i">${ICON_PLAY}</span><span class="mv-play-t">${say('MV を見る', 'Watch the MV')}<span class="mv-dur">${mmss(m.sec)}</span></span></button>
     </div>`;
   };
 
@@ -108,10 +110,11 @@
   const prefSvc = () => { const p = store.get(PREF); return PLATS.some(x => x.k === p) ? p : 'spotify'; };
   const svcLabel = k => (PLATS.find(p => p.k === k) || {}).label || k;
   const SHORT = { spotify: 'Spotify', apple: 'Apple', youtube: 'YouTube', amazon: 'Amazon' };
+  const listenOn = k => say(`${svcLabel(k)}で聴く`, `Listen on ${svcLabel(k)}`);
   const svcMain = (s, loc) => {
-    if (waiting(s)) return `<span class="svc-wait">配信準備中（各サービスに順次反映）</span>`;
+    if (waiting(s)) return `<span class="svc-wait">${say('配信準備中（各サービスに順次反映）', 'Coming soon to streaming services')}</span>`;
     const k = prefSvc();
-    return `<a class="svc svc-main" data-svc="${k}" data-key="${s.key}" data-loc="${loc}" href="${esc(s.links[k])}" target="_blank" rel="noopener"><span class="dot ${k}"></span>${svcLabel(k)}で聴く</a>`;
+    return `<a class="svc svc-main" data-svc="${k}" data-key="${s.key}" data-loc="${loc}" href="${esc(s.links[k])}" target="_blank" rel="noopener"><span class="dot ${k}"></span>${listenOn(k)}</a>`;
   };
   const svcOthers = (s, loc) => waiting(s) ? '' : PLATS.filter(p => p.k !== prefSvc()).map(p =>
     `<a class="svc" data-svc="${p.k}" data-key="${s.key}" data-loc="${loc}" href="${esc(s.links[p.k])}" target="_blank" rel="noopener"><span class="dot ${p.k}"></span>${p.label}</a>`).join('');
@@ -119,13 +122,13 @@
     const k = prefSvc();
     $$('.svc-main[data-key]').forEach(a => {
       const s = byKey.get(a.dataset.key); if (!s || waiting(s)) return;
-      a.dataset.svc = k; a.href = s.links[k]; a.innerHTML = `<span class="dot ${k}"></span>${svcLabel(k)}で聴く`;
+      a.dataset.svc = k; a.href = s.links[k]; a.innerHTML = `<span class="dot ${k}"></span>${listenOn(k)}`;
     });
     $$('[data-others]').forEach(box => { const s = byKey.get(box.dataset.others); if (s) box.innerHTML = svcOthers(s, box.dataset.loc || ''); });
     if (cur) renderPlayerSvc(byKey.get(cur));
   };
   const playBtn = (s, loc) => canPreview(s)
-    ? `<button class="play" type="button" data-play="${s.key}" data-loc="${loc}" aria-label="${esc(s.title)} を試聴">${ICON_PLAY}</button>` : '';
+    ? `<button class="play" type="button" data-play="${s.key}" data-loc="${loc}" aria-label="${say(`${esc(s.title)} を試聴`, `${esc(s.title)} – play a preview`)}">${ICON_PLAY}</button>` : '';
 
   /* ---------- 試聴プレイヤー（30秒・必ず自分で押して開始） ---------- */
   const audio = $('#audio');
@@ -166,12 +169,12 @@
     const a = $('#playerSvc'); if (!a || !s) return;
     if (waiting(s)) {
       a.href = ARTIST_LINKS.spotify; a.dataset.follow = 'spotify'; a.dataset.loc = 'player'; delete a.dataset.svc;
-      a.innerHTML = '<span class="dot spotify"></span><span class="svc-label">フォロー</span>';
+      a.innerHTML = '<span class="dot spotify"></span><span class="svc-label">' + say('フォロー', 'Follow') + '</span>';
     } else {
       const k = prefSvc();
       a.href = s.links[k]; a.dataset.svc = k; a.dataset.key = s.key; a.dataset.loc = 'player'; delete a.dataset.follow;
       a.innerHTML = `<span class="dot ${k}"></span><span class="svc-label">${SHORT[k] || svcLabel(k)}</span>`;
-      a.setAttribute('aria-label', `${s.title} を ${svcLabel(k)} で聴く`);
+      a.setAttribute('aria-label', say(`${s.title} を ${svcLabel(k)} で聴く`, `Listen to ${s.title} on ${svcLabel(k)}`));
     }
   }
   function renderPlayer(s) {
@@ -179,16 +182,16 @@
     player.hidden = false;
     $('#playerArt').src = art(s, 240);
     $('#playerTitle').textContent = s.title;
-    setSub(`試聴 30秒 · ${moodOf(s)}`);
+    setSub(`${say('試聴 30秒', '30-second preview')} · ${moodOf(s)}`);
     renderPlayerSvc(s);
     html.style.setProperty('--player-h', player.offsetHeight + 'px');
-    const ps = $('#playerSong'); if (ps) ps.setAttribute('aria-label', `${s.title} の${PAGE === 'home' ? '詳細' : 'ページ'}を開く`);
+    const ps = $('#playerSong'); if (ps) ps.setAttribute('aria-label', say(`${s.title} の${PAGE === 'home' ? '詳細' : 'ページ'}を開く`, `Open the page for ${s.title}`));
   }
   function mediaSession(s) {
     if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: s.title, artist: 'Toyo', album: '試聴',
+        title: s.title, artist: 'Toyo', album: say('試聴', 'Preview'),
         artwork: [{ src: new URL(art(s, 640), location.href).href, sizes: '640x640', type: 'image/webp' }],
       });
     } catch (e) {}
@@ -215,7 +218,7 @@
   function next(auto) {
     if (!queue.length) return;
     if (auto && qi >= queue.length - 1) {            // 最後の曲の後は止める（放置で回り続けない）
-      setSub('最後まで試聴しました · 続きは配信サービスで');
+      setSub(say('最後まで試聴しました · 続きは配信サービスで', 'End of previews · hear the full songs on streaming'));
       syncPlay(); return;
     }
     qi = (qi + 1) % queue.length;
@@ -230,10 +233,10 @@
       const on = b.dataset.play === cur && playing;
       b.classList.toggle('is-playing', on);
       const s = byKey.get(b.dataset.play);
-      if (s) b.setAttribute('aria-label', `${s.title} を${on ? '一時停止' : '試聴'}`);
+      if (s) b.setAttribute('aria-label', say(`${s.title} を${on ? '一時停止' : '試聴'}`, `${s.title} – ${on ? 'pause' : 'play a preview'}`));
     });
     const t = $('#playerToggle');
-    if (t) { t.classList.toggle('is-paused', !playing); t.setAttribute('aria-label', playing ? '一時停止' : '再生'); }
+    if (t) { t.classList.toggle('is-paused', !playing); t.setAttribute('aria-label', playing ? say('一時停止', 'Pause') : say('再生', 'Play')); }
   }
   if (audio) {
     audio.addEventListener('play', syncPlay);
@@ -243,11 +246,11 @@
       if (!audio.paused) audio.pause(); stopMv(v); lastMedia = v;
     }, true);
     audio.addEventListener('pause', syncPlay);
-    audio.addEventListener('playing', () => { fails = 0; const s = byKey.get(cur); if (s) setSub(`試聴 30秒 · ${moodOf(s)}`); });
+    audio.addEventListener('playing', () => { fails = 0; const s = byKey.get(cur); if (s) setSub(`${say('試聴 30秒', '30-second preview')} · ${moodOf(s)}`); });
     audio.addEventListener('ended', () => next(true));
     audio.addEventListener('error', () => {           // 試聴ファイルが読めない時は案内し、続けて試聴の途中なら次へ
       if (!cur) return;
-      setSub('この曲の試聴を読み込めませんでした');
+      setSub(say('この曲の試聴を読み込めませんでした', 'This preview could not be loaded'));
       syncPlay();
       fails++;
       if (lastAuto && fails < queue.length) setTimeout(() => next(true), 900);
@@ -325,9 +328,9 @@
   async function copyLink(key, btn) {
     const s = byKey.get(key); if (!s) return;
     const url = new URL(songHref(s), location.href).href;
-    const done = () => { const h = btn.innerHTML; btn.textContent = 'コピーしました ✓'; announce('リンクをコピーしました'); setTimeout(() => (btn.innerHTML = h), 1800); };
+    const done = () => { const h = btn.innerHTML; btn.textContent = say('コピーしました ✓', 'Copied ✓'); announce(say('リンクをコピーしました', 'Link copied')); setTimeout(() => (btn.innerHTML = h), 1800); };
     try { await navigator.clipboard.writeText(url); done(); }
-    catch (e) { prompt('このリンクをコピーしてください:', url); }
+    catch (e) { prompt(say('このリンクをコピーしてください:', 'Copy this link:'), url); }
   }
   // 曲ページは前もって作った HTML に2つとも入っている＝共有画面を開けない端末（主にパソコン）では「共有する」と説明を外す
   if (!CAN_SHARE) $$('.share').forEach(b => { $$('[data-share]', b).forEach(x => x.remove()); const r = $('.share-row', b); r && r.classList.add('one'); const c = $('.share-cap', b); c && c.remove(); });
@@ -343,7 +346,7 @@
         return;
       }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    prompt('この曲のリンク:', url);
+    prompt(say('この曲のリンク:', 'Link to this song:'), url);
   }
 
   /* ---------- 曲の詳細シート（トップページ） ---------- */
@@ -484,6 +487,19 @@
       const sm = $('#songMv');
       if (sm && MVS[s.key]) { sm.innerHTML = `<h2 id="mvTitle">MUSIC VIDEO</h2>${mvFrame(s, 'song_page')}`; sm.hidden = false; watchVideo($('.mv-loop', sm)); }
       dl({ event: 'song_view', song_title: s.title, song_key: s.key, location: 'song_page' });
+    }
+    // 英語のページ: 日本語・ローマ字・英訳を出す／隠す（1つは必ず残す・選んだ形は端末に覚える）
+    const ll = $('.lls'), tabs = $$('[data-ll]');
+    if (ll && tabs.length) {
+      const KEY = 'toyo_lyrics_show', show = () => tabs.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.ll);
+      const paint = on => tabs.forEach(b => { const v = on.includes(b.dataset.ll); b.setAttribute('aria-pressed', v); ll.classList.toggle('no-' + b.dataset.ll, !v); });
+      const saved = (store.get(KEY) || '').split(',').filter(k => tabs.some(b => b.dataset.ll === k));
+      if (saved.length) paint(saved);
+      tabs.forEach(b => b.addEventListener('click', () => {
+        const k = b.dataset.ll, now = show(), on = now.includes(k) ? now.filter(x => x !== k) : [...now, k];
+        if (!on.length) return;
+        paint(on); store.set(KEY, on.join(',')); dl({ event: 'lyrics_view', song_key: body.dataset.key, location: on.join('+') });
+      }));
     }
     wireImgs();
     syncPlay();

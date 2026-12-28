@@ -54,7 +54,7 @@ html.pointer :focus-visible{outline:none;box-shadow:none}   /* 指・マウス�
 .bar-nav a:not(.bar-follow):hover{text-decoration:underline;text-underline-offset:4px}
 .bar-follow{border:1px solid rgba(241,238,232,.55);padding:9px 14px;border-radius:2px;background:rgba(11,11,12,.35)}
 .bar-follow:hover{border-color:var(--paper)}
-@media(max-width:420px){.bar-nav a:not(.bar-follow){display:none}}
+@media(max-width:420px){.bar-nav a:not(.bar-follow):not(.bar-lang){display:none}}
 
 /* ---------- HERO ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:var(--ink-2)}
@@ -365,6 +365,23 @@ html.imgfade .card-art img.loaded,html.imgfade .rail-card img.loaded,html.imgfad
 .song-lyrics h2{font-family:var(--display);font-size:13px;letter-spacing:.22em;color:var(--accent);font-weight:700}
 .song-lyrics pre{font-family:inherit;white-space:pre-wrap;font-size:16px;line-height:2.05;margin-top:16px;color:#dcd8d0}
 .song-intro{font-size:16px;line-height:1.9;margin-top:12px;color:#dcd8d0}
+/* 英語のページ（/en/・2026-12-29）: 歌詞は1行ずつ 日本語 → ローマ字 → 英訳 */
+.lyrics-lang{margin-top:10px}
+.song-names{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:10px;font-family:var(--display);font-weight:700;font-size:clamp(17px,2.2vw,22px);line-height:1.35}
+.song-names .n-en{color:var(--dim)}
+.find{font-size:13px;color:var(--dim);margin-top:14px}
+.find strong{color:var(--paper);user-select:all}
+.lyrics-3{max-width:44em}
+.ll-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lls{margin-top:22px}
+.ll{margin:0 0 18px;line-height:1.6}
+.ll span{display:block}
+.ll-gap{height:20px;margin:0}
+.l-ja,.l-src{font-size:17px;color:var(--paper)}
+.l-ro{font-size:14.5px;color:var(--accent)}
+.l-en{font-size:15px;color:var(--dim)}
+.lls.no-ja .l-ja,.lls.no-ro .l-ro,.lls.no-en .l-en{display:none}
+.lls.no-ro.no-en .ll,.lls.no-ja.no-ro .ll,.lls.no-ja.no-en .ll{margin-bottom:6px}
 /* 場面の入口ページ（scene/<場面>/）とそこへのリンク（2026-12-25） */
 .scene-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 a.chip:hover{border-color:var(--paper)}
