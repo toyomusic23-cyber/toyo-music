@@ -13,7 +13,8 @@
 - [朝に聴きたい曲](https://toyomusic23-cyber.github.io/toyo-music/scene/morning/): 一日のはじまりや、新しい一歩の前に合う曲を集めました。
 
 ## 公式ページ
-- [全曲の一覧](https://toyomusic23-cyber.github.io/toyo-music/)
+- [トップ（ひとこと打つと、歌で返すページ）](https://toyomusic23-cyber.github.io/toyo-music/)
+- [全曲の一覧](https://toyomusic23-cyber.github.io/toyo-music/music/)
 - [English: all songs with romaji and English lyrics](https://toyomusic23-cyber.github.io/toyo-music/en/)
 - [Spotify](https://open.spotify.com/artist/14ufu3sDbRaXw7UFnVp6H3)
 - [Apple Music](https://music.apple.com/jp/artist/toyo/6779991937)

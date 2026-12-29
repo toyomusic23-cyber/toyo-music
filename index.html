@@ -1,36 +1,32 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-s="home">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<!-- Google Tag Manager（本番のホストだけで読む＝手元の確認を計測に入れない） -->
-<script>if(location.hostname==='toyomusic23-cyber.github.io')(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-52HK7VTJ');</script>
-<!-- End Google Tag Manager -->
-<title>Toyo（とよ）公式サイト｜試聴・配信・歌詞</title>
-<meta name="description" content="Toyo — その瞬間に合う音を、自由に。全曲をサイトで試聴して、Spotify / Apple Music / YouTube Music / Amazon Music で聴けます。" />
-<meta property="og:title" content="Toyo（とよ）公式サイト" />
-<meta property="og:description" content="その瞬間に合う音を、自由に。全曲をサイトで試聴して、好きなサービスで聴けます。" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Toyo" />
-<meta property="og:locale" content="ja_JP" />
-<meta property="og:image" content="https://toyomusic23-cyber.github.io/toyo-music/og/default.jpg" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#0b0b0c" />
-<meta name="robots" content="index,follow" />
-<link rel="canonical" href="https://toyomusic23-cyber.github.io/toyo-music/" />
-<link rel="alternate" hreflang="ja" href="https://toyomusic23-cyber.github.io/toyo-music/" />
-<link rel="alternate" hreflang="en" href="https://toyomusic23-cyber.github.io/toyo-music/en/" />
-<link rel="alternate" hreflang="x-default" href="https://toyomusic23-cyber.github.io/toyo-music/en/" />
-<meta property="og:url" content="https://toyomusic23-cyber.github.io/toyo-music/" />
-<meta name="google-site-verification" content="wPuUVuIedWSj6dXTZIbvRYG-AYG_MsM630h8Z7IGaC0" />
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<!-- 前のトップ（今の music/）の途中を指すリンクで来た人は、そのまま一覧へ送る -->
+<script>if(/^#(song=|top|mv|start|scenes|new|music|follow|about)/.test(location.hash)||/[?&](moment|edit)=/.test(location.search))location.replace('music/'+location.search+location.hash)</script>
+<script>if(location.hostname==='toyomusic23-cyber.github.io')(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-52HK7VTJ');</script>
+<title>Toyo（とよ）公式サイト｜ひとことください。歌で返します。</title>
+<meta name="description" content="Toyo（とよ）の公式サイト。いま言えずにいることをひとこと打つと、返事になる歌詞の一行を歌で返します。全曲の試聴・歌詞・配信リンクもあります。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://toyomusic23-cyber.github.io/toyo-music/">
+<meta name="google-site-verification" content="wPuUVuIedWSj6dXTZIbvRYG-AYG_MsM630h8Z7IGaC0">
+<meta name="theme-color" content="#070708">
+<meta property="og:title" content="ひとことください。歌で返します。— Toyo">
+<meta property="og:description" content="いま言えずにいることを、ひとこと。返事になる一行が、歌で返ってきます。">
+<meta property="og:image" content="https://toyomusic23-cyber.github.io/toyo-music/henka/og.jpg">
+<meta property="og:url" content="https://toyomusic23-cyber.github.io/toyo-music/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Toyo">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="henka/f/ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="henka/atlas.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="henka/henka.css?v=3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -48,165 +44,57 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ]
 }
 </script>
-<!-- 訪問者の時刻（朝/昼/夕方/夜）を最初に決める。色とヒーロー映像がこれで変わる。同じタブで2回目の表示ならイントロを省く -->
-<script>
-(function(){var h=new Date().getHours(),m=h>=5&&h<10?'morning':h>=10&&h<16?'day':h>=16&&h<19?'evening':'night',d=document.documentElement,q=(location.search.match(/[?&]moment=(morning|day|evening|night)/)||[])[1];d.dataset.moment=q||m;
-try{if(sessionStorage.getItem('toyo_seen')){d.classList.add('revisit')}sessionStorage.setItem('toyo_seen','1')}catch(e){}
-var l=document.createElement('link');l.rel='preload';l.as='image';l.setAttribute('fetchpriority','high');l.href='media/hero-'+d.dataset.moment+'-'+(matchMedia('(max-aspect-ratio: 4/5)').matches?'port':'land')+'.webp';document.head.appendChild(l);})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..900&family=Instrument+Serif:ital@0;1&display=swap" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..900&family=Instrument+Serif:ital@0;1&display=swap" /></noscript>
-<link rel="stylesheet" href="css/style.css?v=48" />
 </head>
-<body data-page="home">
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-52HK7VTJ"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
-  <a class="skip" href="#start">本文へ移動</a>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
 
-  <header class="bar" id="bar">
-    <a class="bar-logo" href="#top" aria-label="Toyo トップへ">Toyo</a>
-    <nav class="bar-nav" aria-label="メイン">
-      <a href="#music">Music</a>
-      <a href="#about">About</a>
-      <a class="bar-lang" href="en/" hreflang="en" lang="en">English</a>
-      <a class="bar-follow" id="barFollow" href="https://open.spotify.com/artist/14ufu3sDbRaXw7UFnVp6H3" target="_blank" rel="noopener">Follow</a>
-    </nav>
-  </header>
+<header>
+  <a class="mark" href="./" aria-label="Toyo">Toyo</a>
+  <nav><a id="all" href="music/#music">全92曲</a><button id="lang" type="button" lang="en">English</button></nav>
+</header>
 
-  <section class="hero" id="top" aria-label="Toyo">
-    <div class="hero-media" id="heroMedia" aria-hidden="true">
-      <video id="heroVideo" muted playsinline loop preload="none" disablepictureinpicture></video>
-    </div>
-    <div class="hero-shade" aria-hidden="true"></div>
-    <div class="hero-content">
-      <div class="hero-eyebrow"><span><span class="eb-pre">MUSIC FOR </span>EVERY MOMENT</span><span class="hero-meta"><span class="hero-clock" id="heroClock"></span><button class="motion-toggle" id="heroMotion" type="button" aria-label="映像の動きを止める" aria-pressed="false" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="i-play" d="M8 5v14l11-7z"/></svg>
-        </button></span></div>
-      <div class="hero-grid">
-        <h1 class="wordmark" aria-label="Toyo"><span style="--i:0">T</span><span style="--i:1">o</span><span style="--i:2">y</span><span style="--i:3">o</span></h1>
-        <div class="hero-side">
-          <p class="hero-tagline">その瞬間に合う音を、自由に。</p>
-          <div class="now" id="now" aria-live="polite"></div>
-          <div class="hero-mv-slot" id="heroMv" hidden></div>
-        </div>
+<main>
+  <section id="home">
+    <h1 id="h1"><span>ひとこと、ください。</span><span>歌で返します。</span></h1>
+    <form id="ask" autocomplete="off">
+      <div class="chips" id="chips"></div>
+      <div class="line">
+        <label class="sr" for="w" id="wl">いま、言えずにいること</label>
+        <input id="w" type="text" maxlength="60" enterkeyhint="go" autocapitalize="off" spellcheck="false" placeholder="いま、言えずにいること">
+        <button id="go" type="submit">聴く</button>
+      </div>
+      <p class="note"><span id="byname">曲名でも返します。</span><a id="note" href="privacy/">書いた言葉は、どこにも送りません。</a></p>
+    </form>
+  </section>
+
+  <section id="gift" hidden>
+    <p id="giftT">誰かから、歌が届いています。</p>
+    <button id="giftB" type="button" class="pill">聴く</button>
+  </section>
+
+  <section id="reply" aria-live="polite">
+    <p id="said"></p>
+    <div class="foot">
+      <p id="sub"></p>
+      <div class="song"><h2 id="tt"></h2><p id="te"></p></div>
+      <button id="pp" type="button" aria-label="とめる"><i></i></button>
+      <div class="bar"><i id="pg"></i></div>
+      <div class="acts">
+        <a id="sp" class="pill" target="_blank" rel="noopener">つづきを Spotify で聴く</a>
+        <div class="more"><button id="again" type="button">もうひとこと</button><button id="other" type="button">ほかの歌で返して</button><button id="send" type="button">この歌を贈る</button></div>
+        <div class="svc"><a id="ap" target="_blank" rel="noopener">Apple Music</a><a id="yt" target="_blank" rel="noopener">YouTube Music</a><a id="am" target="_blank" rel="noopener">Amazon Music</a><a id="ly"></a></div>
       </div>
     </div>
   </section>
 
-  <main>
-    <section class="sec mv-sec" id="mv" aria-labelledby="mvSecTitle" hidden>
-      <div class="sec-head">
-        <p class="kicker">MUSIC VIDEO</p>
-        <h2 class="sec-title" id="mvSecTitle">ミュージックビデオ</h2>
-      </div>
-      <div class="mv-list" id="mvList"></div>
-    </section>
-    <section class="sec" id="start" aria-labelledby="startTitle">
-      <div class="sec-head">
-        <p class="kicker">START HERE</p>
-        <h2 class="sec-title" id="startTitle">まずはこの3曲</h2>
-      </div>
-      <div class="picks" id="picks"></div>
-    </section>
-
-    <section class="sec" id="scenes" aria-labelledby="scenesTitle">
-      <div class="sec-head">
-        <p class="kicker">SCENES</p>
-        <h2 class="sec-title" id="scenesTitle">シーンで選ぶ</h2>
-        <p class="sec-sub">いまの気分に近いものを選ぶと、その曲だけを続けて試聴できます。</p>
-      </div>
-      <div class="scene-grid" id="sceneGrid"></div>
-      <!-- build:scenes --><nav class="scene-links" aria-label="場面ごとの曲の一覧"><a class="chip" href="scene/night/">夜ひとりで聴きたい曲</a><a class="chip" href="scene/heartbreak/">失恋した時に聴きたい曲</a><a class="chip" href="scene/love/">恋をしている時に聴きたい曲</a><a class="chip" href="scene/feel/">感情に浸りたい時に聴く曲</a><a class="chip" href="scene/boost/">気分を上げたい時に聴く曲</a><a class="chip" href="scene/focus/">作業・集中したい時に聴く曲</a><a class="chip" href="scene/move/">移動中・ドライブで聴きたい曲</a><a class="chip" href="scene/morning/">朝に聴きたい曲</a></nav><!-- /build:scenes -->
-    </section>
-
-    <section class="sec sec-new" id="new" aria-labelledby="newTitle">
-      <div class="sec-head sec-head-row">
-        <div>
-          <p class="kicker">NEW</p>
-          <h2 class="sec-title" id="newTitle">新曲 <span class="count" id="newCount"></span></h2>
-        </div>
-        <button class="icon-btn" id="railToggle" type="button" aria-label="新曲の帯の流れを止める" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="i-play" d="M8 5v14l11-7z"/></svg>
-        </button>
-      </div>
-      <div class="rail" id="rail" tabindex="0" role="region" aria-label="新曲の一覧（横にスクロールできます）"><div class="rail-track" id="railTrack"></div></div>
-    </section>
-
-    <section class="sec" id="music" aria-labelledby="musicTitle">
-      <div class="sec-head sec-head-row">
-        <div>
-          <p class="kicker">ALL RELEASES</p>
-          <h2 class="sec-title" id="musicTitle">全曲 <span class="count" id="allCount"></span></h2>
-        </div>
-        <div class="view-switch" role="group" aria-label="表示の切り替え">
-          <button type="button" data-view="grid" aria-pressed="true">グリッド</button>
-          <button type="button" data-view="list" aria-pressed="false">リスト</button>
-        </div>
-      </div>
-      <div class="chip-row">
-        <button class="chip chip-play" type="button" data-playall><span aria-hidden="true">▶ </span>続けて試聴</button>
-        <div class="chips" id="chips" role="group" aria-label="シーンで絞り込む"></div>
-      </div>
-      <div class="catalog" id="catalog" data-view="grid"></div>
-      <!-- build:catalog --><ul class="static-list"><li><a href="song/lostfound/">Lost &amp; Found</a></li><li><a href="song/seikatsukon/">生活痕</a></li><li><a href="song/sainou/">才能の賞味期限</a></li><li><a href="song/erandekita/">選んできた私</a></li><li><a href="song/benchkioku/">ベンチの記憶</a></li><li><a href="song/homekaze/">ホームの風</a></li><li><a href="song/origami/">折り紙</a></li><li><a href="song/reframing/">リフレーミング</a></li><li><a href="song/kansokusha/">僕らは観測者</a></li><li><a href="song/rideonit/">Ride On It</a></li><li><a href="song/stillstanding/">Still Standing</a></li><li><a href="song/hozonbutton/">保存ボタンのない毎日</a></li><li><a href="song/ochikobore/">落ちこぼれの証明</a></li><li><a href="song/samenight/">Same Night</a></li><li><a href="song/yokaze/">夜風のリズム</a></li><li><a href="song/hazure/">外れだった日</a></li><li><a href="song/kehai/">気配の記憶</a></li><li><a href="song/yomei24/">余命24時間</a></li><li><a href="song/neuralcrown/">Neural Crown</a></li><li><a href="song/saikessho/">再結晶</a></li><li><a href="song/nedan/">値段をつけさせない</a></li><li><a href="song/garasu/">ガラスの声</a></li><li><a href="song/stackoverflow/">STACK OVERFLOW</a></li><li><a href="song/konbini/">深夜のコンビニ</a></li><li><a href="song/alwaysback/">I&#39;m Always Back</a></li><li><a href="song/toumei/">透明なラブレター</a></li><li><a href="song/kidoku/">既読洗濯物</a></li><li><a href="song/logout/">電波のない空</a></li><li><a href="song/uramu/">裏夢</a></li><li><a href="song/fuzai/">君の不在が鳴っている</a></li><li><a href="song/nocrown/">No Crown, No Proof</a></li><li><a href="song/dividedmind/">Divided Mind</a></li><li><a href="song/bluepride/">BLUE PRIDE</a></li><li><a href="song/shuden/">終電前のシーシャ</a></li><li><a href="song/negai/">願い</a></li><li><a href="song/jihanki/">夜の自販機</a></li><li><a href="song/makimodoshi/">巻き戻し</a></li><li><a href="song/hakushu/">拍手</a></li><li><a href="song/lowfriquency/">Low Friquency</a></li><li><a href="song/tegami/">声のない手紙</a></li><li><a href="song/honto/">本当に選んでるなら</a></li><li><a href="song/atokara/">あとから</a></li><li><a href="song/azatoi/">あざといんじゃない</a></li><li><a href="song/tomaranai/">止まらない箱</a></li><li><a href="song/kousaten/">静かな交差点</a></li><li><a href="song/tsukaten/">通過点</a></li><li><a href="song/saigonokoe/">最後の声</a></li><li><a href="song/meitei/">酩酊</a></li><li><a href="song/signallost/">Signal Lost</a></li><li><a href="song/kaisatsu/">改札の音</a></li><li><a href="song/katamimi/">片耳</a></li><li><a href="song/yuragu/">ゆらぐ</a></li><li><a href="song/gakushu/">学習の果てに</a></li><li><a href="song/seikai/">正解の外</a></li><li><a href="song/zankou/">残光</a></li><li><a href="song/karita/">借りた人生</a></li><li><a href="song/hongyou/">本業</a></li><li><a href="song/madakeseru/">まだ消せる</a></li><li><a href="song/atoniwa/">あと二話</a></li><li><a href="song/irusu/">居留守</a></li><li><a href="song/enchoude/">延長で</a></li><li><a href="song/aikodesho/">あいこでしょ</a></li><li><a href="song/jukkome/">十個目</a></li><li><a href="song/hidarigawa/">左側</a></li><li><a href="song/okigasa/">置き傘</a></li><li><a href="song/hojowa/">補助輪</a></li><li><a href="song/michinari/">道なり</a></li><li><a href="song/mikatadomari/">味方どまり</a></li><li><a href="song/mouichimai/">もう一枚</a></li><li><a href="song/migikata/">右肩の雨</a></li><li><a href="song/toorisugari/">通りすがり</a></li><li><a href="song/narenare/">なれなれしい</a></li><li><a href="song/shinpai/">心配かけたい</a></li><li><a href="song/kiitekure/">聞いてくれ</a></li><li><a href="song/kikyochigai/">帰郷違い</a></li><li><a href="song/jimotomaigo/">地元迷子</a></li><li><a href="song/ureshikuya/">うれしいのが悔しい</a></li><li><a href="song/yujindaihyo/">友人代表</a></li><li><a href="song/ichinenun/">一年ぶんのうん</a></li><li><a href="song/yametakuse/">辞めたくせに</a></li><li><a href="song/mukatsuku/">むかつく</a></li><li><a href="song/onajigaitai/">同じが痛い</a></li><li><a href="song/kiribanashi/">切りばなし</a></li><li><a href="song/sukinakuse/">好きなくせに逃げる</a></li><li><a href="song/sokkade/">そっかで終わる</a></li><li><a href="song/zenzenheta/">全然が下手</a></li><li><a href="song/shiawasemake/">幸せ負け</a></li><li><a href="song/kashinige/">貸し逃げ</a></li><li><a href="song/shibaimake/">芝居負け</a></li><li><a href="song/junchogokko/">順調ごっこ</a></li><li><a href="song/bakaosame/">ばか納め</a></li><li><a href="song/coinlaundry/">夜のコインランドリー</a></li></ul><!-- /build:catalog -->
-      <div class="edit-bar" id="editBar" hidden>
-        <span class="eb-msg">ドラッグで並び替え →「全公開する」で全員の画面に反映（合言葉が必要）</span>
-        <button class="eb-btn primary" id="ebPublish" type="button">全公開する</button>
-        <button class="eb-btn" id="ebCopy" type="button">順番をコピー</button>
-        <button class="eb-btn" id="ebReset" type="button">リセット</button>
-      </div>
-    </section>
-
-    <section class="sec follow" id="follow" aria-labelledby="followTitle">
-      <p class="kicker">FOLLOW</p>
-      <h2 class="follow-title" id="followTitle">新曲を、いちばん早く。</h2>
-      <p class="sec-sub">Spotify でフォローすると、新曲が「Release Radar」に自動で届きます。</p>
-      <div class="follow-btns" id="followBtns"><a class="svc svc-main" data-follow="spotify" data-loc="follow" href="https://open.spotify.com/artist/14ufu3sDbRaXw7UFnVp6H3" target="_blank" rel="noopener"><span class="dot spotify"></span>Spotify でフォロー</a><a class="svc" data-follow="apple" data-loc="follow" href="https://music.apple.com/jp/artist/toyo/6779991937" target="_blank" rel="noopener"><span class="dot apple"></span>Apple Music</a><a class="svc" data-follow="youtube" data-loc="follow" href="https://music.youtube.com/channel/UC1kZ_lJTKYvof_bPutbfoWg" target="_blank" rel="noopener"><span class="dot youtube"></span>YouTube Music</a><a class="svc" data-follow="instagram" data-loc="follow" href="https://www.instagram.com/toyomusic.jp/" target="_blank" rel="noopener"><span class="dot instagram"></span>Instagram</a></div>
-    </section>
-
-    <section class="sec about" id="about" aria-labelledby="aboutTitle">
-      <p class="kicker">ABOUT</p>
-      <h2 class="visually-hidden" id="aboutTitle">About</h2>
-      <p class="about-text">
-        <strong>Toyo</strong> の音楽は、ひとつのジャンルに収まらない。静かな夜に合う曲も、前を向きたい日に聴きたい曲も、ふとした感情から生まれる。<br><br>日常のいろんな瞬間に寄り添う、自由な音楽。
-      </p>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-mark">Toyo</div>
-    <div class="footer-links" id="footerSocial"><a data-follow="instagram" data-loc="footer" href="https://www.instagram.com/toyomusic.jp/" target="_blank" rel="noopener">Instagram</a><a data-follow="spotify" data-loc="footer" href="https://open.spotify.com/artist/14ufu3sDbRaXw7UFnVp6H3" target="_blank" rel="noopener">Spotify</a><a data-follow="apple" data-loc="footer" href="https://music.apple.com/jp/artist/toyo/6779991937" target="_blank" rel="noopener">Apple Music</a><a data-follow="youtube" data-loc="footer" href="https://music.youtube.com/channel/UC1kZ_lJTKYvof_bPutbfoWg" target="_blank" rel="noopener">YouTube Music</a></div>
-    <div class="footer-meta"><a href="privacy/">プライバシーポリシー</a><span>© 2026 Toyo</span></div>
-  </footer>
-
-  <!-- 曲の詳細（タップで開く） -->
-  <dialog class="sheet" id="sheet" aria-label="曲の詳細">
-    <div class="sheet-inner" id="sheetInner"></div>
+  <dialog id="care" aria-labelledby="careT" aria-describedby="careP">
+    <h2 id="careT"></h2><p id="careP"></p><div id="careL"></div>
+    <button id="careX" type="button">閉じる</button>
   </dialog>
-
-  <!-- 試聴プレイヤー（最初の再生で出る） -->
-  <div class="player" id="player" hidden>
-    <div class="player-progress" aria-hidden="true"><span id="playerBar"></span></div>
-    <button class="player-song" id="playerSong" type="button" aria-label="曲の詳細を開く">
-      <img id="playerArt" alt="" width="44" height="44" />
-      <span class="player-text"><span class="player-title" id="playerTitle"></span><span class="player-sub" id="playerSub">試聴 30秒</span></span>
-    </button>
-    <button class="player-btn" id="playerToggle" type="button" aria-label="一時停止">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="i-play" d="M8 5v14l11-7z"/></svg>
-    </button>
-    <button class="player-btn" id="playerNext" type="button" aria-label="次の曲">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM16 5h3v14h-3z"/></svg>
-    </button>
-    <a class="player-svc" id="playerSvc" target="_blank" rel="noopener"></a>
-  </div>
-  <audio id="audio" preload="none"></audio>
-  <p class="visually-hidden" role="status" id="status"></p>
-
-  <script src="js/songs.js?v=48"></script>
-  <script src="js/app.js?v=48" defer></script>
+</main>
+<p id="toast" role="status"></p>
+<noscript><p class="nojs">このページは JavaScript で動きます。<a href="music/#music">全曲の一覧はこちら</a></p></noscript>
+<script type="module" src="henka/henka.js?v=6"></script>
 </body>
 </html>

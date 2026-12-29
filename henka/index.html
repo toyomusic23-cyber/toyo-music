@@ -1,73 +1,17 @@
 <!DOCTYPE html>
-<html lang="ja" data-s="home">
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
-<script>if(location.hostname==='toyomusic23-cyber.github.io')(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-52HK7VTJ');</script>
-<title>返歌｜ひとことください。歌で返します。 — Toyo</title>
-<meta name="description" content="いま言えずにいることを、ひとこと。Toyo の92曲の中から、いちばん返事になる一行を歌で返します。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>location.replace('../'+location.search+location.hash)</script>
+<title>ひとことください。歌で返します。— Toyo</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#070708">
+<link rel="canonical" href="https://toyomusic23-cyber.github.io/toyo-music/">
 <meta property="og:title" content="ひとことください。歌で返します。— Toyo">
-<meta property="og:description" content="いま言えずにいることを、ひとこと。92曲の中から、返事になる一行が歌で返ってきます。">
+<meta property="og:description" content="いま言えずにいることを、ひとこと。返事になる一行が、歌で返ってきます。">
 <meta property="og:image" content="https://toyomusic23-cyber.github.io/toyo-music/henka/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<link rel="preload" href="f/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="atlas.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="henka.css?v=1">
+<noscript><meta http-equiv="refresh" content="0;url=../"></noscript>
 </head>
-<body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<div id="shade" aria-hidden="true"></div>
-
-<header>
-  <a class="mark" href="../" aria-label="Toyo">Toyo</a>
-  <nav><a id="all" href="../#songs">全92曲</a><button id="lang" type="button" lang="en">English</button></nav>
-</header>
-
-<main>
-  <section id="home">
-    <h1 id="h1"><span>ひとこと、ください。</span><span>歌で返します。</span></h1>
-    <form id="ask" autocomplete="off">
-      <div class="chips" id="chips"></div>
-      <div class="line">
-        <label class="sr" for="w" id="wl">いま、言えずにいること</label>
-        <input id="w" type="text" maxlength="60" enterkeyhint="go" autocapitalize="off" spellcheck="false" placeholder="いま、言えずにいること">
-        <button id="go" type="submit">聴く</button>
-      </div>
-      <p class="note" id="note">書いた言葉は、どこにも送りません。</p>
-    </form>
-  </section>
-
-  <section id="gift" hidden>
-    <p id="giftT">誰かから、歌が届いています。</p>
-    <button id="giftB" type="button" class="pill">聴く</button>
-  </section>
-
-  <section id="reply" aria-live="polite">
-    <p id="said"></p>
-    <div class="foot">
-      <p id="sub"></p>
-      <div class="song"><h2 id="tt"></h2><p id="te"></p></div>
-      <button id="pp" type="button" aria-label="とめる"><i></i></button>
-      <div class="bar"><i id="pg"></i></div>
-      <div class="acts">
-        <a id="sp" class="pill" target="_blank" rel="noopener">つづきを Spotify で聴く</a>
-        <div class="more"><button id="again" type="button">もうひとこと</button><button id="other" type="button">ほかの歌で返して</button><button id="send" type="button">この歌を贈る</button></div>
-        <div class="svc"><a id="ap" target="_blank" rel="noopener">Apple Music</a><a id="yt" target="_blank" rel="noopener">YouTube Music</a><a id="am" target="_blank" rel="noopener">Amazon Music</a><a id="ly"></a></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="care" hidden role="dialog" aria-modal="true" aria-labelledby="careT">
-    <h2 id="careT"></h2><p id="careP"></p><div id="careL"></div>
-    <button id="careX" type="button">閉じる</button>
-  </section>
-</main>
-<p id="toast" role="status"></p>
-<noscript><p class="nojs">このページは JavaScript で動きます。<a href="../">全92曲はこちら</a></p></noscript>
-<script type="module" src="henka.js?v=4"></script>
-</body>
+<body><p><a href="../">Toyo のトップへ</a></p></body>
 </html>

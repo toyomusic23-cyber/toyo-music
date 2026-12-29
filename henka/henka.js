@@ -1,38 +1,42 @@
 /* 返歌 — ひとことに、歌で返すサイト（Toyo）
- * 1) 92枚のジャケットの粒でできた波（入口）
+ * 1) 全曲のジャケットの粒でできた波（入口）
  * 2) 打った言葉の意味に近い曲だけが光る（端末の中だけで計算・どこにも送らない）
  * 3) 波が崩れて写真の中に入り、返事の行から歌声が流れる。歌詞は写真の奥行きの中に立つ
  * 曲ごとの部品は scripts/henka_assets.py、頭脳は scripts/henka_brain.py が作る。
  */
 const $ = s => document.querySelector(s), root = document.documentElement, Q = new URLSearchParams(location.search);
+const BASE = new URL('.', import.meta.url).href, UP = new URL('..', import.meta.url).href; // 部品の置き場（henka/）と、サイトの一番上。ページがどこにあっても同じ物を読む
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const T = {
-  ja: { h: ['ひとこと、ください。', '歌で返します。'], ph: 'いま、言えずにいること', go: '聴く', note: '書いた言葉は、どこにも送りません。', all: '全92曲', other: 'ほかの歌で返して', again: 'もうひとこと', send: 'この歌を贈る', sp: 'つづきを Spotify で聴く', ly: '歌詞',
+  ja: { h: ['ひとこと、ください。', '歌で返します。'], ph: 'いま、言えずにいること', go: '聴く', byname: '曲名でも返します。', note: '書いた言葉は、どこにも送りません。', wait: '歌を探しています', words: '言葉で、ひとことください', re: 'もう一度聴く', all: n => `全${n}曲`, other: 'ほかの歌で返して', again: 'もうひとこと', send: 'この歌を贈る', sp: 'つづきを Spotify で聴く', ly: '歌詞',
     end: 'つづきは、　曲の中に。', chips: ['なんか疲れた', '会いたい', 'やってやる'], gift: '誰かから、\n歌が届いています。', giftB: '聴く', said: t => `「${t}」へ`, copied: 'リンクをコピーしました', share: t => `この歌を、あなたに。「${t}」`, fail: '音が読み込めませんでした。電波のいい所でもう一度どうぞ',
     ct: 'ここでは、歌を返すのをやめておきます。', cp: 'ひとりで抱えなくていいことです。いま、話を聞いてくれる人がいます。', cx: '閉じる', pause: 'とめる', play: '流す',
     cl: [['tel:0120061338', '#いのちSOS（24時間・無料）', '0120-061-338'], ['tel:0120279338', 'よりそいホットライン（24時間・無料）', '0120-279-338'], ['https://www.mhlw.go.jp/mamorouyokokoro/', '電話のほか、SNS で話せる窓口（厚生労働省）', 'まもろうよ こころ']] },
-  en: { h: ['Say one thing.', 'I’ll sing it back.'], ph: 'the thing you can’t say', go: 'Listen', note: 'Your words never leave this device.', all: 'All 92 songs', other: 'Another song', again: 'Ask again', send: 'Send to a friend', sp: 'Hear the rest on Spotify', ly: 'Lyrics',
+  en: { h: ['Say one thing.', 'I’ll sing it back.'], ph: 'the thing you can’t say', go: 'Listen', title: 'Toyo — Say one thing. I’ll sing it back.', byname: 'Song titles work too.', note: 'Your words never leave this device.', wait: 'Finding your song…', words: 'Say it in words, please', re: 'Listen again', all: n => `All ${n} songs`, other: 'Another song', again: 'Ask again', send: 'Send to a friend', sp: 'Hear the rest on Spotify', ly: 'Lyrics',
     end: 'The rest is in the song.', chips: ['I’m so tired', 'I miss you', 'watch me'], gift: 'Someone sent you a song.', giftB: 'Listen', said: t => `“${t}”`, copied: 'Link copied', share: t => `This song is for you: ${t}`, fail: 'The audio didn’t load. Please try again on a better connection.',
     ct: 'I won’t answer this one with a song.', cp: 'You don’t have to carry this alone. There are people who will listen, right now.', cx: 'Close', pause: 'Pause', play: 'Play',
     cl: [['https://findahelpline.com/', 'Free helplines in your country', 'findahelpline.com'], ['tel:0120279338', 'In Japan: Yorisoi Hotline (24h, free, foreign languages)', '0120-279-338']] },
 };
-let L = Q.get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'); if (!T[L]) L = 'en';
+let kept = ''; try { kept = sessionStorage.getItem('henka_lang') || ''; } catch { }
+let L = Q.get('lang') || kept || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'); if (!T[L]) L = 'en';
 const track = (event, o = {}) => { (window.dataLayer = window.dataLayer || []).push({ event, song_title: undefined, song_key: undefined, platform: undefined, location: 'henka', cta: undefined, scene: undefined, player: undefined, ...o }); };
 
 /* ───────── 言葉 ───────── */
+const COUNT = $('#all').textContent.match(/\d+/)?.[0] || ''; // 曲数は build_site.mjs がページに書く
+const TITLE = document.title; let mine = false; // mine = 自分で聴いた歌の開き直し（贈られた歌ではない）
 function words() {
-  const t = T[L]; root.lang = L;
+  const t = T[L]; root.lang = L; document.title = t.title || TITLE; $('#byname').textContent = t.byname;
   $('#h1').innerHTML = t.h.map(x => `<span>${x}</span>`).join(''); $('#w').placeholder = t.ph; $('#wl').textContent = t.ph; $('#go').textContent = t.go; $('#note').textContent = t.note;
-  $('#all').textContent = t.all; $('#all').href = L === 'ja' ? '../#songs' : '../en/'; $('#lang').textContent = L === 'ja' ? 'English' : '日本語'; $('#lang').lang = L === 'ja' ? 'en' : 'ja';
-  $('#other').textContent = t.other; $('#again').textContent = t.again; $('#send').textContent = t.send; $('#sp').textContent = t.sp; $('#ly').textContent = t.ly; $('#giftT').textContent = t.gift; $('#giftB').textContent = t.giftB;
+  $('#all').textContent = t.all(COUNT); $('#all').href = UP + (L === 'ja' ? 'music/#music' : 'en/'); $('#lang').textContent = L === 'ja' ? 'English' : '日本語'; $('#lang').lang = L === 'ja' ? 'en' : 'ja';
+  $('#other').textContent = t.other; $('#again').textContent = t.again; $('#send').textContent = t.send; $('#sp').textContent = t.sp; $('#ly').textContent = t.ly; $('#giftT').textContent = mine ? '' : t.gift; $('#giftB').textContent = mine ? t.re : t.giftB;
   $('#chips').replaceChildren(...t.chips.map(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => { $('#w').value = c; submit('chip'); }; return b; }));
   if (cur) label();
 }
-$('#lang').onclick = () => { L = L === 'ja' ? 'en' : 'ja'; words(); };
+$('#lang').onclick = () => { L = L === 'ja' ? 'en' : 'ja'; try { sessionStorage.setItem('henka_lang', L); } catch { } words(); };
 
 /** 読み込み。電波が切れた時も含めて3回まで試す */
-async function get(u, as = 'json') { for (let i = 0; ; i++) try { const r = await fetch(u, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw Error(r.status + ' ' + u); return await r[as](); } catch (e) { if (i > 1) throw e; await new Promise(ok => setTimeout(ok, 600 * (i + 1))); } }
+async function get(u, as = 'json') { for (let i = 0; ; i++) try { const r = await fetch(BASE + u, { signal: AbortSignal.timeout?.(20000) }); if (!r.ok) throw Error(r.status + ' ' + u); return await r[as](); } catch (e) { if (i > 1) throw e; await new Promise(ok => setTimeout(ok, 600 * (i + 1))); } }
 
 /* ───────── 頭脳（henka_brain.py の feats・fnv と同じ切り方） ───────── */
 let brain = null;
@@ -60,17 +64,21 @@ function think(t) {
   let m = 0; for (const x of v) m += x * x; m = Math.sqrt(m) || 1;
   const best = new Float32Array(reply.length).fill(-1);
   for (let r = 0; r < n; r++) { let s = 0; const o = r * D; for (let d = 0; d < D; d++) s += v[d] * K[o + d]; s /= m * 127; if (s > best[own[r]]) best[own[r]] = s; }
-  return reply.map(([k, i], x) => ({ k, i, s: best[x] })).sort((a, b) => b.s - a.s);
+  const me = named(t), out = reply.map(([k, i], x) => ({ k, i, s: best[x] + (k === me ? 2 : 0) })); if (me && !reply.some(r => r[0] === me)) out.push({ k: me, i: 0, s: 3 }); // 試聴に歌詞の行が無い曲は、頭から流す
+  return out.sort((a, b) => b.s - a.s);
 }
+/** 曲名（日本語・ローマ字・英題）をそのまま打った人には、その曲を返す。「Toyo 曲名」の形も同じ */
+const bare = s => (s || '').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\p{Z}\p{C}]+/gu, '');
+function named(t) { const v = bare(t), w = v.replace(/^toyo|toyo$/g, ''); return list.find(s => [s[1], s[2], s[3]].some(x => x && (bare(x) === v || bare(x) === w)))?.[0]; }
 const HEAVY = /死にたい|しにたい|死のう|死んでしまいたい|消えたい|きえたい|消えてしまいたい|いなくなりたい|自殺|自傷|リスカ|リストカット|生き(て(い)?たくない|るの(が|も)?(つら|辛|しんど|疲れ|嫌|いや|やめ)|ることに疲れ|てる意味|る意味)|飛び降り|首(を)?(吊|つ)|全部終わりにしたい|人生(を)?終わ(り|ら)|殺(して|したい|す)|suicid|kill (myself|me)|want to die|wanna die|end my life|end it all|self.?harm|(hurt|cut) myself|(don'?t|do not) want to (live|be here|exist|be alive|wake up)|no reason to live|better off (dead|without me)/i;
 
 /* ───────── 曲 ───────── */
 let list = [], cur = null, line0 = 0, asked = '', ranked = [], used = [];
 const cache = new Map();
-const img = src => new Promise((ok, ng) => { const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = ng; i.src = src; });
+const img = src => new Promise((ok, ng) => { const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = ng; i.src = new URL(src, BASE).href; });
 function song(k) {
   if (!cache.has(k)) cache.set(k, (async () => {
-    const face = new FontFace('S-' + k, `url(f/${k}.woff2)`, { weight: '800' }); document.fonts.add(face);
+    const face = new FontFace('S-' + k, `url(${BASE}f/${k}.woff2)`, { weight: '800' }); document.fonts.add(face);
     const [d, c, z] = await Promise.all([get(`s/${k}.json`), img(`../covers/${k}-1280.webp`), img(`d/${k}.webp`), face.load().catch(() => 0)]);
     const e = atob(d.env), n = d.n; d.low = new Uint8Array(n); d.mid = new Uint8Array(n); for (let i = 0; i < n; i++) { d.low[i] = e.charCodeAt(i); d.mid[i] = e.charCodeAt(n + i); }
     d.cover = c; d.depthImg = z; d.depth = grid(z, 48); const g = grid(c, 24); d.lum = g.reduce((a, b) => a + b, 0) / g.length / 255; return d;
@@ -81,7 +89,7 @@ function grid(im, n) { const c = document.createElement('canvas'); c.width = c.h
 
 /* ───────── 音 ───────── */
 const au = new Audio(); au.preload = 'auto'; au.playsInline = true; let auKey = '', want = 0;
-function cue(k, at) { want = at; if (auKey !== k) { auKey = k; au.src = `../audio/${k}.m4a#t=${at.toFixed(2)}`; } if (au.readyState > 0) seek(); }
+function cue(k, at) { want = at; if (auKey !== k) { auKey = k; au.src = `${UP}audio/${k}.m4a#t=${at.toFixed(2)}`; } if (au.readyState > 0) seek(); }
 function seek() { if (want >= 0 && Math.abs(au.currentTime - want) > .35) try { au.currentTime = want; } catch { } want = -1; }
 au.addEventListener('loadedmetadata', seek);
 au.addEventListener('ended', () => { $('#pp').classList.add('off'); if (cur) setLine({ ...cur, lines: { [-2]: [T[L].end, 0, .01, ''] } }, -2); });
@@ -100,7 +108,7 @@ uint H(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x
 float F(uint x){return float(x>>8)/16777216.;}
 `;
 const PV = COMMON + `
-uniform float uM,uPx,uFocus,uRip,uN,uMax,uTS;uniform vec2 uG,uAt;uniform float uA[5];uniform vec4 uSpot[5];uniform int uTop[5];uniform vec3 uEye;uniform sampler2D uAtl,uAtd;out vec3 vC;
+uniform uint uCnt;uniform float uM,uPx,uFocus,uRip,uN,uMax,uTS;uniform vec2 uG,uAt;uniform float uA[5];uniform vec4 uSpot[5];uniform int uTop[5];uniform vec3 uEye;uniform sampler2D uAtl,uAtd;out vec3 vC;
 vec3 wave(float x,float s,float hw,out vec3 n){
   float side=smoothstep(.72,-.78,x/hw),sf=.34,R=mix(2.1,4.5,side),th=mix(.55,3.85,side);vec3 p;
   if(s<sf){p=vec3(x,0.,mix(5.6,-3.2,s/sf));n=vec3(0,1,0);}
@@ -112,7 +120,7 @@ void main(){
   uint id=uint(gl_VertexID),C=uint(uG.x),tn=uint(uG.x*uG.y),tl=id%tn,k=id/tn;
   float r1=F(H(id+1u)),r2=F(H(id*3u+7u)),r3=F(H(id*5u+11u)),r4=F(H(id*7u+13u));
   vec2 tu=vec2(F(k*3242174889u+H(tl)),F(k*2447445414u+H(tl+977u)));
-  uint sg=tl%92u;float a=0.,hw=uG.x*uTS*.5;vec2 t0=tu;int si=-1;
+  uint sg=tl%uCnt;float a=0.,hw=uG.x*uTS*.5;vec2 t0=tu;int si=-1;
   if(r3<.34){si=r3<.17?0:1+int(floor((r3-.17)/.0425));si=min(si,4);a=uA[si];}
   float s=fract((float(tl/C)+tu.y)/uG.y+uT*.0035),x=((float(tl%C)+tu.x)/uG.x-.5)*2.*hw;
   vec2 au=(vec2(float(sg%uint(uAt.x)),float(sg/uint(uAt.x)))+clamp(vec2(t0.x,1.-t0.y),.012,.988))/uAt;
@@ -268,7 +276,7 @@ function draw(now) {
   gl.clearColor(.027, .027, .031, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
   const base = ({ u }) => { gl.uniform1f(u.uT, T1 % 4000); gl.uniform1f(u.uLow, st.low); gl.uniform1f(u.uMid, st.mid); gl.uniform1f(u.uS, st.S); gl.uniform1f(u.uAmp, st.amp); gl.uniform1f(u.uSolid, st.solid); gl.uniform2fv(u.uPan, st.pan); gl.uniformMatrix4fv(u.uVP, false, VP); [[G.cov, 'uCov', 0], [G.dep, 'uDep', 1]].forEach(([x, n, i]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u[n], i); }); };
   if (st.solid > 0) { gl.useProgram(G.mesh.p); base(G.mesh); gl.uniform2f(G.mesh.u.uRes, cv.width, cv.height); gl.uniform1f(G.mesh.u.uGrade, st.grade); gl.bindVertexArray(G.gv); gl.drawElements(gl.TRIANGLES, G.gn, gl.UNSIGNED_INT, 0); }
-  { const { p, u } = G.pts; gl.useProgram(p); base(G.pts); gl.bindVertexArray(G.nv); gl.uniform1f(u.uM, st.m); gl.uniform1f(u.uPx, px); gl.uniform1f(u.uFocus, st.focus * (1 - e)); gl.uniform1f(u.uRip, st.rip); gl.uniform1f(u.uN, N); gl.uniform1f(u.uMax, (V.port ? 13 : 15) * V.dpr); gl.uniform1f(u.uTS, V.port ? 1.18 : 1.5); gl.uniform2f(u.uG, V.port ? 10 : 15, V.port ? 17 : 15); gl.uniform2f(u.uAt, G.cols, G.rows); gl.uniform1fv(u.uA, st.act); gl.uniform4fv(u.uSpot, st.spot); gl.uniform1iv(u.uTop, st.top); gl.uniform3fv(u.uEye, HOME().p);
+  { const { p, u } = G.pts; gl.useProgram(p); base(G.pts); gl.bindVertexArray(G.nv); gl.uniform1ui(u.uCnt, list.length); gl.uniform1f(u.uM, st.m); gl.uniform1f(u.uPx, px); gl.uniform1f(u.uFocus, st.focus * (1 - e)); gl.uniform1f(u.uRip, st.rip); gl.uniform1f(u.uN, N); gl.uniform1f(u.uMax, (V.port ? 13 : 15) * V.dpr); gl.uniform1f(u.uTS, V.port ? 1.18 : 1.5); gl.uniform2f(u.uG, V.port ? 10 : 15, V.port ? 17 : 15); gl.uniform2f(u.uAt, G.cols, G.rows); gl.uniform1fv(u.uA, st.act); gl.uniform4fv(u.uSpot, st.spot); gl.uniform1iv(u.uTop, st.top); gl.uniform3fv(u.uEye, HOME().p);
     [[G.atl, 'uAtl', 2], [G.atd, 'uAtd', 3]].forEach(([x, n, i]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u[n], i); }); gl.drawArrays(gl.POINTS, 0, N); }
   if (ink.length && live) { const { p, u } = G.txt; gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(G.qv); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3f(u.uCol, .965, .945, .9);
     ink = ink.filter(x => { const o = x.out ? (now - x.out) / 300 : 0; if (o >= 1) { gl.deleteTexture(x.t); return false; } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(u.uTx, 0); gl[x.flat ? 'disable' : 'enable'](gl.DEPTH_TEST); gl.uniform4fv(u.uBox, x.box); gl.uniform1f(u.uZ, x.z); gl.uniform1f(u.uOut, o); gl.uniform1f(u.uRev, CALM ? 1 : clamp((tm - x.a + .12) / Math.max(.45, (x.b - x.a) * .92), 0, 1)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; });
@@ -280,7 +288,7 @@ let slow = 0, seen = 0; function pace(dt) { if (document.hidden || dt <= 0 || Q.
 /* ───────── 流れ ───────── */
 const state = s => { root.dataset.s = s; };
 let timer = 0, tick = 0;
-$('#w').addEventListener('input', () => { st.rip = 0; root.classList.toggle('typing', !!$('#w').value && (V.port || L !== 'ja')); clearTimeout(timer); const v = $('#w').value.trim(); glow(v); if (v) timer = setTimeout(() => { const r = pick(v); if (r) { song(r.k).catch(() => 0); cue(r.k, Math.max(0, lineAt(r) - 1)); } }, 380); });
+$('#w').addEventListener('input', () => { st.rip = 0; root.classList.toggle('typing', !!$('#w').value && (V.port || L !== 'ja')); clearTimeout(timer); if (still) return; const v = $('#w').value.trim(); glow(v); if (v) timer = setTimeout(() => { const r = pick(v); if (r) { song(r.k).catch(() => 0); cue(r.k, Math.max(0, lineAt(r) - 1)); } }, 380); });
 $('#w').addEventListener('blur', () => root.classList.remove('typing'));
 function glow(v) { const r = v && !HEAVY.test(v) ? think(v) : null; if (!r) return light([]); const o = []; for (const x of r) { if (o.length > 4) break; if (!o.includes(G.ix[x.k])) o.push(G.ix[x.k]); } light(o); }
 /** 光らせる曲を替える。1番が替わる時は、いったん粒に戻してから新しい写真を出す */
@@ -299,18 +307,24 @@ function spots() {
 }
 function swap() { const o = st.next; if (!o || st.act[0] > .06) return; st.next = null; spots(); for (let i = 0; i < 5; i++) { st.top[i] = o[i] ?? 0; st.goal[i] = o[i] === undefined ? 0 : 1; } }
 const meta = {}; const lineAt = r => meta[r.k + r.i] ?? 0;
-function pick(v) { ranked = think(v) || ranked; if (!ranked.length) return null; const fresh = ranked.filter(r => !used.slice(-12).includes(r.k)); return fresh[0] && fresh[0].s > ranked[0].s - .12 ? fresh[0] : ranked[0]; }
+function pick(v) { const now = think(v); if (!now) return null; ranked = now; const fresh = ranked.filter(r => !used.slice(-12).includes(r.k)); return fresh[0] && fresh[0].s > ranked[0].s - .12 ? fresh[0] : ranked[0]; }
 $('#ask').addEventListener('submit', e => { e.preventDefault(); submit('typed'); });
+let turn = 0;
 async function submit(via) {
   clearTimeout(timer); // 打ってすぐ送った時に、後から来る下読みが歌を止めないように
   const v = $('#w').value.trim(); if (!v) { $('#w').focus(); return; } if (HEAVY.test(v)) return care();
-  $('#w').blur(); asked = v; if (!brain) { unlock(); try { await ready; } catch { return toast(T[L].fail); } } const r = pick(v); if (!r) return; glow(v); track('hero_cta', { cta: 'henka_' + via, song_key: r.k }); go(r);
+  $('#w').blur(); const n = ++turn;
+  if (!up) { if (!still) unlock(); toast(T[L].wait, 1); $('#go').setAttribute('aria-busy', 'true'); try { await ready; } catch { return toast(T[L].fail); } finally { $('#go').removeAttribute('aria-busy'); } if (n !== turn) return; toast(''); }
+  const r = pick(v); if (!r) { toast(T[L].words); return $('#w').focus(); } // 絵文字や記号だけの時
+  asked = v; track('hero_cta', { cta: 'henka_' + via, song_key: r.k });
+  if (still) { location.href = `${UP}${L === 'ja' ? '' : 'en/'}song/${r.k}/`; return; } // 描けない端末は、その曲のページで返す
+  glow(v); go(r);
 }
 /** iPhone は、押した瞬間に鳴らし始めないと後から音を出せない */
 let opening = 0;
 function unlock() { const n = ++opening; au.muted = true; au.play().then(() => { if (n === opening) { au.pause(); au.muted = false; } }, () => { if (n === opening) au.muted = false; }); }
-async function go(r) {
-  used.push(r.k); const at = Math.max(0, lineAt(r) - 1); opening++; au.muted = false; cue(r.k, at); au.volume = 1; const p = au.play(); p?.catch(() => 0);
+async function go(r, gift) {
+  turn++; used.push(r.k); const at = Math.max(0, lineAt(r) - 1); opening++; au.muted = false; cue(r.k, at); au.volume = 1; const p = au.play(); p?.catch(() => 0);
   let d; try { d = await song(r.k); } catch { au.pause(); return toast(T[L].fail); }
   line0 = d.lines[r.i]?.[1] ?? 0; const from = st.m; if (from > .5) await new Promise(ok => { act = { kind: 'out', t0: performance.now(), from, s: st.solid, done: ok }; });
   ink.forEach(x => gl.deleteTexture(x.t)); ink = []; shown = -1; cur = d; d.i = r.i; frame(d);
@@ -318,36 +332,52 @@ async function go(r) {
   if (au.currentTime > line0 - .45 && !au.paused) au.currentTime = Math.max(0, line0 - 1); // 読み込みに時間がかかった時は、頭の行からやり直す
   if (au.paused && !au.ended) au.play().catch(() => 0); // 読み込みの順番で止まっていたら、もう一度鳴らす
   label(); state('reply'); $('#shade').style.opacity = 1; track('preview_play', { song_title: d.title, song_key: d.key });
-  history.replaceState(null, '', `?s=${d.key}&l=${r.i}`);
+  history.replaceState(gift ? null : { mine: 1 }, '', `?s=${d.key}&l=${r.i}`); // 自分で聴いた印。打った言葉は残さない
 }
 const same = (a, b) => (a || '').toLowerCase().replace(/[^a-z0-9ぁ-龠]/g, '') === (b || '').toLowerCase().replace(/[^a-z0-9ぁ-龠]/g, '');
 function label() {
   const d = cur, t = T[L]; $('#said').textContent = asked ? t.said(asked) : ''; $('#tt').textContent = d.title; $('#te').textContent = L === 'ja' ? '' : [d.ro, d.titleEn].filter((x, i, a) => x && !same(x, d.title) && !(i && same(x, a[0]))).join(' — '); root.style.setProperty('--ac', d.accent);
-  $('#sp').href = d.links.spotify; $('#ap').href = d.links.apple; $('#yt').href = d.links.youtube; $('#am').href = d.links.amazon; $('#ly').href = L === 'ja' ? `../song/${d.key}/` : `../en/song/${d.key}/`;
+  $('#sp').href = d.links.spotify; $('#ap').href = d.links.apple; $('#yt').href = d.links.youtube; $('#am').href = d.links.amazon; $('#ly').href = `${UP}${L === 'ja' ? '' : 'en/'}song/${d.key}/`;
 }
 for (const [id, p] of [['sp', 'spotify'], ['ap', 'apple'], ['yt', 'youtube'], ['am', 'amazon']]) $('#' + id).addEventListener('click', () => { au.pause(); track('platform_click', { platform: p, song_title: cur.title, song_key: cur.key }); });
-$('#again').onclick = () => { au.pause(); $('#w').value = ''; light([]); asked = ''; state('home'); act = { kind: 'out', t0: performance.now(), from: st.m, s: st.solid }; history.replaceState(null, '', location.pathname); };
+$('#again').onclick = e => { if (!e.detail) setTimeout(() => $('#w').focus({ preventScroll: true }), 60); /* キー操作の時だけ入力欄へ */ au.pause(); $('#w').value = ''; light([]); asked = ''; state('home'); act = { kind: 'out', t0: performance.now(), from: st.m, s: st.solid }; history.replaceState(null, '', location.pathname); };
 $('#other').onclick = () => { const n = (ranked.length ? ranked : brain?.reply.map(([k, i]) => ({ k, i, s: 0 })).sort(() => Math.random() - .5) || []).find(r => !used.includes(r.k)); if (n) go(n); };
 $('#send').onclick = async () => { const u = `${location.origin}${location.pathname}?s=${cur.key}&l=${cur.i}`, t = T[L].share(L === 'ja' ? cur.title : cur.titleEn || cur.title); if (navigator.share) return navigator.share({ text: t, url: u }).catch(() => 0); try { await navigator.clipboard.writeText(`${t} ${u}`); toast(T[L].copied); } catch { prompt('', u); } };
-function care() { const t = T[L]; $('#w').blur(); light([]); $('#careT').textContent = t.ct; $('#careP').textContent = t.cp; $('#careX').textContent = t.cx; $('#careL').replaceChildren(...t.cl.map(([h, a, b]) => { const e = document.createElement('a'); e.href = h; if (h[0] === 'h') { e.target = '_blank'; e.rel = 'noopener'; } const s = document.createElement('b'); s.textContent = b; e.append(a, s); return e; })); $('#care').hidden = false; $('#careX').focus(); }
-$('#careX').onclick = () => { $('#care').hidden = true; $('#w').value = ''; };
-let tt = 0; function toast(s) { $('#toast').textContent = s; $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 2800); }
+function care() { const t = T[L]; $('#w').blur(); light([]); $('#careT').textContent = t.ct; $('#careP').textContent = t.cp; $('#careX').textContent = t.cx; $('#careL').replaceChildren(...t.cl.map(([h, a, b]) => { const e = document.createElement('a'); e.href = h; if (h[0] === 'h') { e.target = '_blank'; e.rel = 'noopener'; } const s = document.createElement('b'); s.textContent = b; e.append(a, s); return e; })); const c = $('#care'); c.showModal ? c.showModal() : c.setAttribute('open', ''); }
+$('#careX').onclick = () => { const c = $('#care'); c.close ? c.close() : c.removeAttribute('open'); $('#w').value = ''; };
+$('#care').addEventListener('close', () => { $('#w').value = ''; });
+let tt = 0; function toast(s, stay) { clearTimeout(tt); if (!s) return $('#toast').classList.remove('on'); $('#toast').textContent = s; $('#toast').classList.add('on'); if (!stay) tt = setTimeout(() => $('#toast').classList.remove('on'), 2800); }
 addEventListener('pointermove', e => { st.tx = e.clientX / V.w * 2 - 1; st.ty = e.clientY / V.h * 2 - 1; }, { passive: true });
-let rz = 0; addEventListener('resize', () => { if (V.port && innerWidth === V.w && document.activeElement === $('#w')) return; clearTimeout(rz); rz = setTimeout(() => { size(); shown = -1; ink.forEach(x => gl.deleteTexture(x.t)); ink = []; }, 120); });
+let rz = 0; addEventListener('resize', () => { if (still || !G) return; if (V.port && innerWidth === V.w && document.activeElement === $('#w')) return; clearTimeout(rz); rz = setTimeout(() => { size(); shown = -1; ink.forEach(x => gl.deleteTexture(x.t)); ink = []; }, 120); });
 if (window.visualViewport) for (const ev of ['resize', 'scroll']) visualViewport.addEventListener(ev, () => { const k = Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop); $('#ask').style.transform = k > 60 ? `translateY(${-k + 8}px)` : ''; spots(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { seen = 0; slow = 0; } });
 
-let ready;
+/** 用意ができたら ready が済む。打つのが先でも、終わるのを待ってから返す */
+let up = false, still = false, yes, no; const ready = new Promise((a, b) => { yes = () => { up = true; a(); }; no = b; }); ready.catch(() => 0);
+/** 描けない端末・部品が読めない時。トップからは動かさず、波の写真1枚と入力欄を残す（別のページへ送ると、検索エンジンがトップを引っ越したと受け取る）。
+ *  歌のリンク（?s=）で来た人だけ、その曲のページへ送る */
+function bail() {
+  const k = new URLSearchParams(location.search).get('s'); if (/^[a-z0-9]+$/.test(k || '')) return location.replace(`${UP}${L === 'ja' ? '' : 'en/'}song/${k}/`);
+  still = true; root.classList.add('still'); (async () => { if (!list.length) list = (await get('songs.json')).songs; if (!brain) await loadBrain(); yes(); })().catch(no);
+}
+// 端末が描画を打ち切った時（長く裏に置いた時など）は、画面に戻ってから開き直す。1分のうちに続けて起きる端末では描くのをやめる
+cv.addEventListener('webglcontextlost', () => {
+  let n = 9; try { const [c, at] = JSON.parse(sessionStorage.getItem('henka_lost2') || '[0,0]'); n = Date.now() - at < 6e4 ? c : 0; sessionStorage.setItem('henka_lost2', JSON.stringify([n + 1, Date.now()])); } catch { }
+  const f = () => { au.pause(); n > 1 ? bail() : location.reload(); };
+  document.hidden ? document.addEventListener('visibilitychange', f, { once: true }) : f();
+});
+
 async function start() {
-  words(); if (!gl) { document.body.classList.add('still'); location.replace(L === 'ja' ? '../' : '../en/'); return; }
+  if (!gl && !Q.has('lang') && !Q.has('s')) L = 'ja'; // 描けない端末（検索エンジンを含む）には、ページに書いてある日本語のまま見せる
+  mine = !!history.state?.mine; words(); if (!gl) return bail();
   const [ix, a, z] = await Promise.all([get('songs.json'), img('atlas.webp'), img('atlas-d.webp')]); list = ix.songs;
   G = { ix: Object.fromEntries(list.map((s, i) => [s[0], i])), cols: ix.cols, rows: ix.rows, atl: tex(a, false), atd: tex(z), cov: tex(), dep: tex(), pts: prog(PV, PF), mesh: prog(MV, MF), txt: prog(TV, TF), nv: gl.createVertexArray() };
   const phone = matchMedia('(pointer:coarse)').matches, n = phone ? 300 : 420, P = new Float32Array((n + 1) ** 2 * 2), I = new Uint32Array(n * n * 6); let q = 0; for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) { P[q++] = x / n; P[q++] = y / n; } q = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * (n + 1) + x; I.set([i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2], q); q += 6; }
   const vao = (d, i) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); if (i) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW); } return v; };
   G.gv = vao(P, I); G.gn = I.length; G.qv = vao(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
   N = NMAX = +Q.get('n') || (phone ? 320000 : 620000); size(); requestAnimationFrame(draw);
-  ready = loadBrain().then(() => { if ($('#w').value) glow($('#w').value.trim()); }); ready.catch(() => 0);
-  const k = Q.get('s'); if (k && G.ix[k] !== undefined) { const i = +Q.get('l') || 0; $('#home').hidden = true; $('#gift').hidden = false; light([G.ix[k]]); song(k).catch(() => 0); get(`s/${k}.json`).then(d => { meta[k + i] = d.lines[i]?.[1] ?? 0; cue(k, Math.max(0, meta[k + i] - 1)); }).catch(() => 0); $('#giftB').onclick = () => { $('#gift').hidden = true; $('#home').hidden = false; go({ k, i }); }; }
+  loadBrain().then(() => { yes(); if ($('#w').value) glow($('#w').value.trim()); }).catch(no);
+  const k = Q.get('s'); if (k && G.ix[k] !== undefined) { const i = +Q.get('l') || 0; $('#home').hidden = true; $('#gift').hidden = false; light([G.ix[k]]); song(k).catch(() => 0); get(`s/${k}.json`).then(d => { meta[k + i] = d.lines[i]?.[1] ?? 0; cue(k, Math.max(0, meta[k + i] - 1)); }).catch(() => 0); $('#giftB').onclick = () => { $('#gift').hidden = true; $('#home').hidden = false; go({ k, i }, !mine); mine = false; words(); }; }
 }
-start().catch(e => { console.error(e); location.replace('../'); });
+start().catch(e => { console.error(e); G = null; bail(); });
 if (Q.has('debug')) window.__h = { st, au, think, feats, fnv, V, get ink() { return ink; }, get N() { return N; }, get cur() { return cur; } };
