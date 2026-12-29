@@ -323,8 +323,7 @@
   /* ---------- 共有（S1 案: 「共有する」＝スマホの共有画面／「リンクをコピー」を同じ大きさで並べる・2026-09-27） ---------- */
   const CAN_SHARE = !!navigator.share;
   const shareBlock = s => `<div class="share"><p class="share-h">この曲を誰かに送る</p>
-      <div class="share-row${CAN_SHARE ? '' : ' one'}">${CAN_SHARE ? `<button class="share-btn" type="button" data-share="${s.key}"><svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>共有する</button>` : ''}<button class="share-btn" type="button" data-copy-link="${s.key}"><svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>リンクをコピー</button></div>
-      ${CAN_SHARE ? '<p class="share-cap">「共有する」は LINE・X・Instagram などを選べます</p>' : ''}</div>`;
+      <div class="share-row${CAN_SHARE ? '' : ' one'}">${CAN_SHARE ? `<button class="share-btn" type="button" data-share="${s.key}"><svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>共有する</button>` : ''}<button class="share-btn" type="button" data-copy-link="${s.key}"><svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>リンクをコピー</button></div></div>`;
   async function copyLink(key, btn) {
     const s = byKey.get(key); if (!s) return;
     const url = new URL(songHref(s), location.href).href;

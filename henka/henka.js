@@ -9,11 +9,11 @@ const BASE = new URL('.', import.meta.url).href, UP = new URL('..', import.meta.
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const T = {
-  ja: { h: ['ひとこと、ください。', '歌で返します。'], ph: 'いま、言えずにいること', go: '聴く', byname: '曲名でも返します。', note: '書いた言葉は、どこにも送りません。', wait: '歌を探しています', words: '言葉で、ひとことください', re: 'もう一度聴く', all: n => `全${n}曲`, other: 'ほかの歌で返して', again: 'もうひとこと', send: 'この歌を贈る', sp: 'つづきを Spotify で聴く', ly: '歌詞',
+  ja: { h: ['ひとこと、ください。', '歌で返します。'], ph: 'いま、言えずにいること', go: '聴く', byname: '曲名でも返します。', wait: '歌を探しています', words: '言葉で、ひとことください', re: 'もう一度聴く', all: n => `全${n}曲`, other: 'ほかの歌で返して', again: 'もうひとこと', send: 'この歌を贈る', sp: 'つづきを Spotify で聴く', ly: '歌詞',
     end: 'つづきは、　曲の中に。', chips: ['なんか疲れた', '会いたい', 'やってやる'], gift: '誰かから、\n歌が届いています。', giftB: '聴く', said: t => `「${t}」へ`, copied: 'リンクをコピーしました', share: t => `この歌を、あなたに。「${t}」`, fail: '音が読み込めませんでした。電波のいい所でもう一度どうぞ',
     ct: 'ここでは、歌を返すのをやめておきます。', cp: 'ひとりで抱えなくていいことです。いま、話を聞いてくれる人がいます。', cx: '閉じる', pause: 'とめる', play: '流す',
     cl: [['tel:0120061338', '#いのちSOS（24時間・無料）', '0120-061-338'], ['tel:0120279338', 'よりそいホットライン（24時間・無料）', '0120-279-338'], ['https://www.mhlw.go.jp/mamorouyokokoro/', '電話のほか、SNS で話せる窓口（厚生労働省）', 'まもろうよ こころ']] },
-  en: { h: ['Say one thing.', 'I’ll sing it back.'], ph: 'the thing you can’t say', go: 'Listen', title: 'Toyo — Say one thing. I’ll sing it back.', byname: 'Song titles work too.', note: 'Your words never leave this device.', wait: 'Finding your song…', words: 'Say it in words, please', re: 'Listen again', all: n => `All ${n} songs`, other: 'Another song', again: 'Ask again', send: 'Send to a friend', sp: 'Hear the rest on Spotify', ly: 'Lyrics',
+  en: { h: ['Say one thing.', 'I’ll sing it back.'], ph: 'the thing you can’t say', go: 'Listen', title: 'Toyo — Say one thing. I’ll sing it back.', byname: 'Song titles work too.', wait: 'Finding your song…', words: 'Say it in words, please', re: 'Listen again', all: n => `All ${n} songs`, other: 'Another song', again: 'Ask again', send: 'Send to a friend', sp: 'Hear the rest on Spotify', ly: 'Lyrics',
     end: 'The rest is in the song.', chips: ['I’m so tired', 'I miss you', 'watch me'], gift: 'Someone sent you a song.', giftB: 'Listen', said: t => `“${t}”`, copied: 'Link copied', share: t => `This song is for you: ${t}`, fail: 'The audio didn’t load. Please try again on a better connection.',
     ct: 'I won’t answer this one with a song.', cp: 'You don’t have to carry this alone. There are people who will listen, right now.', cx: 'Close', pause: 'Pause', play: 'Play',
     cl: [['https://findahelpline.com/', 'Free helplines in your country', 'findahelpline.com'], ['tel:0120279338', 'In Japan: Yorisoi Hotline (24h, free, foreign languages)', '0120-279-338']] },
@@ -28,7 +28,7 @@ const COUNT = $('#all').textContent.match(/\d+/)?.[0] || ''; // 曲数は build_
 const TITLE = document.title; let mine = false; // mine = 自分で聴いた歌の開き直し（贈られた歌ではない）
 function words() {
   const t = T[L]; root.lang = L; document.title = t.title || TITLE; $('#byname').textContent = t.byname;
-  $('#h1').innerHTML = t.h.map(x => `<span>${x}</span>`).join(''); $('#w').placeholder = t.ph; $('#wl').textContent = t.ph; $('#go').textContent = t.go; $('#note').textContent = t.note;
+  $('#h1').innerHTML = t.h.map(x => `<span>${x}</span>`).join(''); $('#w').placeholder = t.ph; $('#wl').textContent = t.ph; $('#go').textContent = t.go;
   $('#all').textContent = t.all(COUNT); $('#all').href = UP + (L === 'ja' ? 'music/#music' : 'en/'); $('#lang').textContent = L === 'ja' ? 'English' : '日本語'; $('#lang').lang = L === 'ja' ? 'en' : 'ja';
   $('#other').textContent = t.other; $('#again').textContent = t.again; $('#send').textContent = t.send; $('#sp').textContent = t.sp; $('#ly').textContent = t.ly; $('#giftT').textContent = mine ? '' : t.gift; $('#giftB').textContent = mine ? t.re : t.giftB;
   $('#chips').replaceChildren(...t.chips.map(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => { $('#w').value = c; submit('chip'); }; return b; }));
