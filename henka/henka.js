@@ -288,8 +288,16 @@ function light(o) { if (!o.length) { st.goal.fill(0); st.next = null; return; } 
 /** 入口のカメラ。写真を出す場所は、画面の中の位置（横・縦・大きさ）で決めて、そこから空間の位置に直す */
 const HOME = () => V.port ? { p: [.15, 1.25, 6.7], t: [-.35, 3.15, -2], f: 71 } : { p: [1.1, 1.55, 6.5], t: [-.3, 2.75, -2], f: 56 };
 const SPOT = { l: [[-.13, .2, .98], [-.78, .5, .36], [-.68, -.12, .34], [.36, .6, .32], [.42, -.1, .34]], p: [[0, .33, .53], [-.62, .77, .15], [.58, .76, .15], [-.66, -.1, .15], [.64, -.09, .15]] };
-function swap() { const o = st.next; if (!o || st.act[0] > .06) return; st.next = null; const H = HOME(), fw = norm(sub(H.t, H.p)), rt = norm(cross(fw, [0, 1, 0])), up = cross(rt, fw), tn = Math.tan(H.f * Math.PI / 360);
-  (V.port ? SPOT.p : SPOT.l).forEach(([x, y, z], i) => { const D2 = i ? 5.2 : 4.4; for (let a = 0; a < 3; a++) st.spot[i * 4 + a] = H.p[a] + D2 * (fw[a] + rt[a] * x * tn * V.asp + up[a] * y * tn); st.spot[i * 4 + 3] = z * D2 * tn; st.top[i] = o[i] ?? 0; st.goal[i] = o[i] === undefined ? 0 : 1; }); }
+/** 写真の置き場所。キーボードが出ている時は、入力欄の上に残った見える範囲へ寄せる */
+function spots() {
+  const H = HOME(), fw = norm(sub(H.t, H.p)), rt = norm(cross(fw, [0, 1, 0])), up = cross(rt, fw), tn = Math.tan(H.f * Math.PI / 360), vv = window.visualViewport; let S = V.port ? SPOT.p : SPOT.l;
+  if (vv && V.port && vv.height < V.h - 120 && document.activeElement === $('#w')) {
+    const c = cv.getBoundingClientRect().top, vt = vv.pageTop - scrollY - c, free = $('#ask').getBoundingClientRect().top - c - vt, at = q => 1 - 2 * (vt + free * q) / V.h, z = clamp(2 * free * .8 / V.h, .12, .6), s = z * .4;
+    if (free > 70) S = [[0, at(.5), z], [-.68, at(.28), s], [.68, at(.26), s], [-.7, at(.74), s], [.7, at(.76), s]];
+  }
+  S.forEach(([x, y, z], i) => { const D2 = i ? 5.2 : 4.4; for (let a = 0; a < 3; a++) st.spot[i * 4 + a] = H.p[a] + D2 * (fw[a] + rt[a] * x * tn * V.asp + up[a] * y * tn); st.spot[i * 4 + 3] = z * D2 * tn; });
+}
+function swap() { const o = st.next; if (!o || st.act[0] > .06) return; st.next = null; spots(); for (let i = 0; i < 5; i++) { st.top[i] = o[i] ?? 0; st.goal[i] = o[i] === undefined ? 0 : 1; } }
 const meta = {}; const lineAt = r => meta[r.k + r.i] ?? 0;
 function pick(v) { ranked = think(v) || ranked; if (!ranked.length) return null; const fresh = ranked.filter(r => !used.slice(-12).includes(r.k)); return fresh[0] && fresh[0].s > ranked[0].s - .12 ? fresh[0] : ranked[0]; }
 $('#ask').addEventListener('submit', e => { e.preventDefault(); submit('typed'); });
@@ -324,7 +332,7 @@ $('#careX').onclick = () => { $('#care').hidden = true; $('#w').value = ''; };
 let tt = 0; function toast(s) { $('#toast').textContent = s; $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 2800); }
 addEventListener('pointermove', e => { st.tx = e.clientX / V.w * 2 - 1; st.ty = e.clientY / V.h * 2 - 1; }, { passive: true });
 let rz = 0; addEventListener('resize', () => { if (V.port && innerWidth === V.w && document.activeElement === $('#w')) return; clearTimeout(rz); rz = setTimeout(() => { size(); shown = -1; ink.forEach(x => gl.deleteTexture(x.t)); ink = []; }, 120); });
-if (window.visualViewport) visualViewport.addEventListener('resize', () => { const k = Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop); $('#ask').style.transform = k > 60 ? `translateY(${-k + 8}px)` : ''; });
+if (window.visualViewport) for (const ev of ['resize', 'scroll']) visualViewport.addEventListener(ev, () => { const k = Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop); $('#ask').style.transform = k > 60 ? `translateY(${-k + 8}px)` : ''; spots(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { seen = 0; slow = 0; } });
 
 let ready;
