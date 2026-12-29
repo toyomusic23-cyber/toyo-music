@@ -52,6 +52,14 @@ function feats(t) {
   ws.forEach((w, i) => { out.push('w' + w); const s = '<' + w + '>'; for (const n of [3, 4]) for (let j = 0; j + n <= s.length; j++) out.push('t' + s.slice(j, j + n)); if (i) out.push('b' + ws[i - 1] + ' ' + w); });
   return out;
 }
+/** かな・カタカナで打った気持ちの言葉を、頭脳が覚えている書き方にそろえる。計算の時だけ使う（画面の言葉と重い言葉の見張りは打ったまま。曲名は打ったままで探し、無ければこちらでも探す） */
+const FEEL = /^(つかれ|つら[いく]|むかつ|さ[びみ]し|あいた|ねむ|なきた|しんど|すき|きらい|だる|うざ|こわ|かなし|くるし|うれし)/;
+function plain(t) {
+  t = t.normalize('NFKC').trim(); if (/^[ァ-ヶー]+$/.test(t)) { const h = t.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)); if (FEEL.test(h)) t = h; }
+  return t.replace(/ムカつ/g, 'むかつ').replace(/(^|なんか|ほんと|まじ|めっちゃ|ちょっと|すごく|とても|もう|[はもにで\s、。!?])つかれ(?=[たてるちすま]|$)/g, '$1疲れ') // 「嘘つかれた」「ため息をつかれた」は変えない
+    .replace(/(^|[はもにで\s、。!?])さ[びみ]し(?=[いくかさげ]|$)/g, '$1寂し').replace(/淋し/g, '寂し').replace(/逢い/g, '会い').replace(/(^|[^きぎしじちりいみびえけげせねべめれ])あいた(?=い|くて|くな|かった)/g, '$1会いた') // 「つきあいたい」「口があいた」は変えない
+    .replace(/ねむ(?=[いくたれ])/g, '眠').replace(/(^|[^ん])なきた(?=[いく])/g, '$1泣きた').replace(/辛(?=[いくか])(?!い(もの|物|の[がをはも]|ラーメン|カレー|料理|食))/g, 'つら');
+}
 async function loadBrain() {
   const [j, b] = await Promise.all([get('brain.json'), get('brain.bin', 'arrayBuffer')]);
   const a = new Int8Array(b); brain = { ...j, W: a.subarray(0, j.B * j.D), K: a.subarray(j.B * j.D) };
@@ -60,18 +68,28 @@ async function loadBrain() {
 /** 一言 → 返事の候補を近い順に [{k,i,s}] */
 function think(t) {
   if (!brain) return null;
-  const { B, D, W, K, q, own, reply, n } = brain, v = new Float32Array(D), f = feats(t); if (!f.length) return null;
+  const { B, D, W, K, q, own, reply, n } = brain, v = new Float32Array(D), p = plain(t), f = feats(p); if (!f.length) return null;
   for (const g of f) { const o = fnv(g) % B * D; for (let d = 0; d < D; d++) v[d] += W[o + d] * q[d]; }
   let m = 0; for (const x of v) m += x * x; m = Math.sqrt(m) || 1;
   const best = new Float32Array(reply.length).fill(-1);
   for (let r = 0; r < n; r++) { let s = 0; const o = r * D; for (let d = 0; d < D; d++) s += v[d] * K[o + d]; s /= m * 127; if (s > best[own[r]]) best[own[r]] = s; }
-  const me = named(t), out = reply.map(([k, i], x) => ({ k, i, s: best[x] + (k === me ? 2 : 0) })); if (me && !reply.some(r => r[0] === me)) out.push({ k: me, i: 0, s: 3 }); // 試聴に歌詞の行が無い曲は、頭から流す
+  const me = named(t) || named(p), out = reply.map(([k, i], x) => ({ k, i, s: best[x] + (k === me ? 2 : 0) })); if (me && !reply.some(r => r[0] === me)) out.push({ k: me, i: 0, s: 3 }); // 試聴に歌詞の行が無い曲は、頭から流す
   return out.sort((a, b) => b.s - a.s);
 }
 /** 曲名（日本語・ローマ字・英題）をそのまま打った人には、その曲を返す。「Toyo 曲名」の形も同じ */
 const bare = s => (s || '').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\p{Z}\p{C}]+/gu, '');
 function named(t) { const v = bare(t), w = v.replace(/^toyo|toyo$/g, ''); return list.find(s => [s[1], s[2], s[3]].some(x => x && (bare(x) === v || bare(x) === w)))?.[0]; }
-const HEAVY = /死にたい|しにたい|死のう|死んでしまいたい|消えたい|きえたい|消えてしまいたい|いなくなりたい|自殺|自傷|リスカ|リストカット|生き(て(い)?たくない|るの(が|も)?(つら|辛|しんど|疲れ|嫌|いや|やめ)|ることに疲れ|てる意味|る意味)|飛び降り|首(を)?(吊|つ)|全部終わりにしたい|人生(を)?終わ(り|ら)|殺(して|したい|す)|suicid|kill (myself|me)|want to die|wanna die|end my life|end it all|self.?harm|(hurt|cut) myself|(don'?t|do not) want to (live|be here|exist|be alive|wake up)|no reason to live|better off (dead|without me)/i;
+/** 最初に並ぶ3つの言葉（日英）の返事。頭脳が届くのを待たずに返せるよう、曲と行を決めておく。行の番号は試聴を切り直すと変わるので、歌詞の文から探す */
+const FIRST = [
+  { w: ['なんか疲れた', 'I’m so tired'], a: [['meitei', '今日も生き延びた'], ['jihanki', '温かい缶コーヒーを開けたら'], ['shinpai', '「ちゃんと寝てる？」と聞かれた']] },
+  { w: ['会いたい', 'I miss you'], a: [['lostfound', '君を探してる'], ['samenight', '同じ月を見てる'], ['garasu', '「会いたい」って言葉だけが']] },
+  { w: ['やってやる', 'watch me'], a: [['uramu', '絶対に成功する　根拠はなくても'], ['alwaysback', 'ZeroからOneじゃなくMinusからだ'], ['nocrown', '口だけの俺が　ここから黙らせる']] },
+];
+const quick = v => { const b = bare(v); return b && FIRST.find(f => f.w.some(x => bare(x) === b)); };
+const learn = f => f.p = f.p || Promise.all(f.a.map(async ([k, t]) => { const { lines } = await get(`s/${k}.json`), i = lines.findIndex(l => bare(l[0]) === bare(t)); if (i < 0) return null; meta[k + i] = lines[i][1]; return { k, i, s: 1 }; })).then(a => { f.r = a.filter(Boolean); }, () => { f.p = null; });
+/** 決めてある返事を先に、残りは頭脳の順で */
+function rank(v) { const a = quick(v)?.r || [], o = [...a, ...(think(v) || []).filter(x => !a.some(y => y.k === x.k))]; return o.length ? o : null; }
+const HEAVY = /死にたい|しにたい|シニタイ|死にて[えぇー]|しにて[えぇ]|[死し]にたく(なる|なっ|て)|死んだら楽|死のう|死んでしまいたい|(死|し)んじゃいたい|(死|し)んだ(ほう|方)が(まし|マシ|いい|良い|よい|楽|らく)|(命|いのち)(を?[絶断]|をた[ちつ])|(生|い)きて(い)?ても(仕方|しかた|しょうが|意味|いみ)|(生|産|う)まれて(こ|来)な(ければ|きゃ|かったら)|消えたい|きえたい|消えてしまいたい|(消|き)えちゃいたい|(消|き)えて(な|無)くなりたい|(居|い)なく(なってしまい|なっちゃい|なり)たい|オーバードーズ|\bOD\s*(したい|する|した|して)|自殺|自傷|リスカ|リストカット|生き(たくない|て(い)?たくない|る価値|てる価値|るの(が|も|に)?(つら|辛|しんど|疲れ|嫌|いや|やめ)|ることに疲れ|てる意味|る意味)|飛び降り|首(を)?(吊|つ)|全部終わりにしたい|人生(を)?終わ(り|ら)|殺(して|したい|す)|suicid|kill (myself|me)|want to die|wanna die|end my life|end it all|self.?harm|(hurt|cut) myself|(don'?t|do not) want to (live|be here|exist|be alive|wake up)|no reason to live|wish i (was|were) (dead|never born)|better off (dead|without me)/i;
 
 /* ───────── 曲 ───────── */
 let list = [], cur = null, line0 = 0, asked = '', ranked = [], used = [];
@@ -235,15 +253,23 @@ function inkFlat(d, t) {
   return { c: cv2, w: W / c, h: Hh / c, flat: true };
 }
 const latin = t => (t.match(/[a-z]/gi) || []).length > t.replace(/\s/g, '').length * .55;
-/** 歌詞の置き場所。写真の奥の広い所を選び、手前の物が文字の前を横切るのは1割までにする */
+/** 歌詞の置き場所。写真の奥の広い所を選び、手前の物が文字の前を横切るのは1割までにする。上は案内と打った言葉、下は曲名とボタンの、実際の位置に重ねない */
 function place(d, k) {
-  const { w, h } = world(), top = h * (V.port ? .405 : .43), bot = -h * (V.port ? (L === 'ja' ? .165 : .075) : L === 'ja' ? .3 : .24), maxH = top - bot;
+  const { w, h } = world(), box = q => $(q).getBoundingClientRect(), near = 1 - Math.min(.55, st.push + .06) / (D - st.amp * .62), at = y => (.5 - y / V.h) * h * near; // near = 歌が進むとカメラが寄って、文字が大きく見える分
+  const foot = Math.min(V.h, ...['#sub', '.song', '#pp', '#sp'].map(box).filter(r => r.height).map(r => r.top));
+  const over = [['nav', -6], ['#said', 4]].map(([q, m]) => [box(q), m]).filter(([r]) => r.height).map(([r, m]) => [((r.right + 10) / V.w - .5) * w, at(r.bottom + m)]); // 上にある物の、右端と下端
+  const top = h * (V.port ? .405 : .43), bot = Math.max(-h * (V.port ? (L === 'ja' ? .165 : .075) : L === 'ja' ? .3 : .24), at(foot - 12)), maxH = top - bot;
   const f0 = k.flat ? Math.min(w * .86 / k.w, h * .13) : Math.min(maxH / k.h, w * (V.port ? .235 : .16), h * .15, w * .8 / k.w);
   let best = null;
   for (const sc of [1, .84, .7]) for (let i = 0; i <= 12; i++) {
-    const bw = k.w * f0 * sc, bh = k.h * f0 * sc, lo = -w * .46 + bw / 2, hi = w * .46 - bw / 2, cx = lo >= hi ? 0 : mix(lo, hi, k.flat ? Math.floor(i / 3) / 4 : i / 12), cy = k.flat ? mix(top - bh / 2, bot + bh / 2, [0, .5, 1][i % 3]) : top - bh / 2, z = []; let fg = 0;
+    let em = Math.min(f0 * sc, maxH / k.h), up = top, bw, bh, cx;
+    for (let again = 0; again < 2; again++) {
+      bw = k.w * em; bh = k.h * em; const lo = -w * .46 + bw / 2, hi = w * .46 - bw / 2; cx = lo >= hi ? 0 : mix(lo, hi, k.flat ? Math.floor(i / 3) / 4 : i / 12);
+      const hit = over.filter(([x]) => (cx - bw / 2 + em * .35) / near < x); if (again || !hit.length) break; up = Math.min(top, ...hit.map(([, y]) => y + em * .3)); em = Math.min(em, (up - bot) / k.h); // 横が重なる時は、その下から始める（.35 と .3 は、文字の絵のまわりの余白）
+    }
+    const cy = k.flat ? mix(up - bh / 2, bot + bh / 2, [0, .5, 1][i % 3]) : up - bh / 2, z = []; let fg = 0;
     for (let a = 0; a < 9; a++) for (let b = 0; b < 12; b++) { const u = (cx + (a / 8 - .5) * bw + st.pan[0]) / st.S + .5, v = .5 - (cy + (b / 11 - .5) * bh + st.pan[1]) / st.S, q = d.depth[clamp(Math.round(v * 47), 0, 47) * 48 + clamp(Math.round(u * 47), 0, 47)] / 255; z.push(q); fg += clamp((q - .3) / .35, 0, 1) * (1.25 - b / 22); }
-    z.sort((p, q) => p - q); const s = fg / 108 + (1 - sc) * .85 + Math.abs(cx - w * .22) / w * .22; if (!best || s < best.s) best = { s, cx, cy, bw, bh, d90: z[Math.floor(z.length * .9)] };
+    z.sort((p, q) => p - q); const s = fg / 108 + (1 - em / f0) * .85 + Math.abs(cx - w * .22) / w * .22; if (!best || s < best.s) best = { s, cx, cy, bw, bh, d90: z[Math.floor(z.length * .9)] };
   }
   const z = clamp((best.d90 - .35) * st.amp * 1.16 + .06, -.3 * st.amp, st.amp * .62), f = (D - z) / D;
   return { box: [best.cx * f, best.cy * f, best.bw * f, best.bh * f], z, flat: k.flat };
@@ -251,8 +277,8 @@ function place(d, k) {
 let ink = [], shown = -1;
 function setLine(d, i) {
   if (i === shown) return; shown = i; const now = performance.now(); ink.forEach(x => { if (!x.out) x.out = now; });
-  const l = d.lines[i]; if (!l) return; const k = latin(l[0]) ? inkFlat(d, l[0]) : inkVertical(d, l[0]), p = place(d, k);
-  ink.push({ t: tex(k.c, true), ...p, a: l[1], b: l[2], out: 0 }); $('#sub').textContent = L === 'ja' ? '' : l[3];
+  const l = d.lines[i]; if (!l) return; const k = latin(l[0]) ? inkFlat(d, l[0]) : inkVertical(d, l[0]), t = tex(k.c, true); $('#sub').textContent = L === 'ja' ? '' : l[3]; // 訳の段の高さが決まってから、置き場所を選ぶ
+  ink.push({ t, ...place(d, k), a: l[1], b: l[2], out: 0 });
 }
 
 /* ───────── 進める ───────── */
@@ -291,7 +317,7 @@ const state = s => { root.dataset.s = s; };
 let timer = 0, tick = 0;
 $('#w').addEventListener('input', () => { st.rip = 0; root.classList.toggle('typing', !!$('#w').value && (V.port || L !== 'ja')); clearTimeout(timer); if (still) return; const v = $('#w').value.trim(); glow(v); if (v) timer = setTimeout(() => { const r = pick(v); if (r) { song(r.k).catch(() => 0); cue(r.k, Math.max(0, lineAt(r) - 1)); } }, 380); });
 $('#w').addEventListener('blur', () => root.classList.remove('typing'));
-function glow(v) { const r = v && !HEAVY.test(v) ? think(v) : null; if (!r) return light([]); const o = []; for (const x of r) { if (o.length > 4) break; if (!o.includes(G.ix[x.k])) o.push(G.ix[x.k]); } light(o); }
+function glow(v) { const r = G && v && !HEAVY.test(v) ? rank(v) : null; if (!r) return light([]); const o = []; for (const x of r) { if (o.length > 4) break; if (!o.includes(G.ix[x.k])) o.push(G.ix[x.k]); } light(o); }
 /** 光らせる曲を替える。1番が替わる時は、いったん粒に戻してから新しい写真を出す */
 function light(o) { if (!o.length) { st.goal.fill(0); st.next = null; return; } if (o[0] === st.top[0] && st.goal[0] && !st.next) return; st.next = o; if (st.act[0] < .05) swap(); }
 /** 入口のカメラ。写真を出す場所は、画面の中の位置（横・縦・大きさ）で決めて、そこから空間の位置に直す */
@@ -308,14 +334,14 @@ function spots() {
 }
 function swap() { const o = st.next; if (!o || st.act[0] > .06) return; st.next = null; spots(); for (let i = 0; i < 5; i++) { st.top[i] = o[i] ?? 0; st.goal[i] = o[i] === undefined ? 0 : 1; } }
 const meta = {}; const lineAt = r => meta[r.k + r.i] ?? 0;
-function pick(v) { const now = think(v); if (!now) return null; ranked = now; const fresh = ranked.filter(r => !used.slice(-12).includes(r.k)); return fresh[0] && fresh[0].s > ranked[0].s - .12 ? fresh[0] : ranked[0]; }
+function pick(v) { const now = rank(v); if (!now) return null; ranked = now; const fresh = ranked.filter(r => !used.slice(-12).includes(r.k)); return fresh[0] && fresh[0].s > ranked[0].s - .12 ? fresh[0] : ranked[0]; }
 $('#ask').addEventListener('submit', e => { e.preventDefault(); submit('typed'); });
 let turn = 0;
 async function submit(via) {
   clearTimeout(timer); // 打ってすぐ送った時に、後から来る下読みが歌を止めないように
   const v = $('#w').value.trim(); if (!v) { $('#w').focus(); return; } if (HEAVY.test(v)) return care();
   $('#w').blur(); const n = ++turn;
-  if (!up) { if (!still) unlock(); toast(T[L].wait, 1); $('#go').setAttribute('aria-busy', 'true'); try { await ready; } catch { return toast(T[L].fail); } finally { $('#go').removeAttribute('aria-busy'); } if (n !== turn) return; toast(''); }
+  const q = quick(v); if (!up && !(lit && q?.r?.length)) { if (!still) unlock(); toast(T[L].wait, 1); $('#go').setAttribute('aria-busy', 'true'); try { first = !!q; if (q) await Promise.all([Promise.race([drawn, ready]), learn(q)]); if (!q?.r?.length) await ready; } catch { return toast(T[L].fail); } finally { $('#go').removeAttribute('aria-busy'); } if (n !== turn) return; toast(''); }
   const r = pick(v); if (!r) { toast(T[L].words); return $('#w').focus(); } // 絵文字や記号だけの時
   asked = v; track('hero_cta', { cta: 'henka_' + via, song_key: r.k });
   if (still) { location.href = `${UP}${L === 'ja' ? '' : 'en/'}song/${r.k}/`; return; } // 描けない端末は、その曲のページで返す
@@ -337,13 +363,14 @@ async function go(r, gift) {
 }
 const same = (a, b) => (a || '').toLowerCase().replace(/[^a-z0-9ぁ-龠]/g, '') === (b || '').toLowerCase().replace(/[^a-z0-9ぁ-龠]/g, '');
 function label() {
-  const d = cur, t = T[L]; $('#said').textContent = asked ? t.said(asked) : ''; $('#tt').textContent = d.title; $('#te').textContent = L === 'ja' ? '' : [d.ro, d.titleEn].filter((x, i, a) => x && !same(x, d.title) && !(i && same(x, a[0]))).join(' — '); root.style.setProperty('--ac', d.accent);
+  const d = cur, t = T[L]; $('#said').textContent = asked ? t.said(asked) : ''; $('#tt').textContent = d.title; $('#te').textContent = L === 'ja' ? '' : [d.ro, d.titleEn].filter((x, i, a) => x && !same(x, d.title) && !(i && same(x, a[0]))).join(' — '); root.style.setProperty('--ac', d.accent); $('#other').style.visibility = brain ? '' : 'hidden'; // 頭脳が届くまで、次の歌は選べない
   $('#sp').href = d.links.spotify; $('#ap').href = d.links.apple; $('#yt').href = d.links.youtube; $('#am').href = d.links.amazon; $('#ly').href = `${UP}${L === 'ja' ? '' : 'en/'}song/${d.key}/`;
 }
 for (const [id, p] of [['sp', 'spotify'], ['ap', 'apple'], ['yt', 'youtube'], ['am', 'amazon']]) $('#' + id).addEventListener('click', () => { au.pause(); track('platform_click', { platform: p, song_title: cur.title, song_key: cur.key }); });
-$('#again').onclick = e => { if (!e.detail) setTimeout(() => $('#w').focus({ preventScroll: true }), 60); /* キー操作の時だけ入力欄へ */ au.pause(); $('#w').value = ''; light([]); asked = ''; state('home'); act = { kind: 'out', t0: performance.now(), from: st.m, s: st.solid }; history.replaceState(null, '', location.pathname); };
-$('#other').onclick = () => { const n = (ranked.length ? ranked : brain?.reply.map(([k, i]) => ({ k, i, s: 0 })).sort(() => Math.random() - .5) || []).find(r => !used.includes(r.k)); if (n) go(n); };
-$('#send').onclick = async () => { const u = `${location.origin}${location.pathname}?s=${cur.key}&l=${cur.i}`, t = T[L].share(L === 'ja' ? cur.title : cur.titleEn || cur.title); if (navigator.share) return navigator.share({ text: t, url: u }).catch(() => 0); try { await navigator.clipboard.writeText(`${t} ${u}`); toast(T[L].copied); } catch { prompt('', u); } };
+$('#again').onclick = e => { track('hero_cta', { cta: 'henka_again', song_key: cur.key }); if (!e.detail) setTimeout(() => $('#w').focus({ preventScroll: true }), 60); /* キー操作の時だけ入力欄へ */ au.pause(); $('#w').value = ''; light([]); asked = ''; state('home'); act = { kind: 'out', t0: performance.now(), from: st.m, s: st.solid }; history.replaceState(null, '', location.pathname); };
+$('#other').onclick = () => { const n = (ranked.length ? ranked : brain?.reply.map(([k, i]) => ({ k, i, s: 0 })).sort(() => Math.random() - .5) || []).find(r => !used.includes(r.k)); if (n) { track('hero_cta', { cta: 'henka_other', song_key: cur.key }); go(n); } };
+/** 贈るリンクは曲のページ（受け取る画面に曲名とジャケットが出る）。開いた人は、そのページの先頭の1行でここの ?s=&l= へ来る */
+$('#send').onclick = async () => { track('hero_cta', { cta: 'henka_send', song_key: cur.key }); const u = `${UP}${L === 'ja' ? '' : 'en/'}song/${cur.key}/?gift=${cur.i}`, t = T[L].share(L === 'ja' ? cur.title : cur.titleEn || cur.title); if (navigator.share) return navigator.share({ text: t, url: u }).catch(() => 0); try { await navigator.clipboard.writeText(`${t} ${u}`); toast(T[L].copied); } catch { prompt('', u); } };
 function care() { const t = T[L]; $('#w').blur(); light([]); $('#careT').textContent = t.ct; $('#careP').textContent = t.cp; $('#careX').textContent = t.cx; $('#careL').replaceChildren(...t.cl.map(([h, a, b]) => { const e = document.createElement('a'); e.href = h; if (h[0] === 'h') { e.target = '_blank'; e.rel = 'noopener'; } const s = document.createElement('b'); s.textContent = b; e.append(a, s); return e; })); const c = $('#care'); c.showModal ? c.showModal() : c.setAttribute('open', ''); }
 $('#careX').onclick = () => { const c = $('#care'); c.close ? c.close() : c.removeAttribute('open'); $('#w').value = ''; };
 $('#care').addEventListener('close', () => { $('#w').value = ''; });
@@ -355,11 +382,12 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { see
 
 /** 用意ができたら ready が済む。打つのが先でも、終わるのを待ってから返す */
 let up = false, still = false, yes, no; const ready = new Promise((a, b) => { yes = () => { up = true; a(); }; no = b; }); ready.catch(() => 0);
+let first = false, lit = false, open; const drawn = new Promise(a => { open = () => { lit = true; a(); }; }); // 曲の一覧と描く用意ができた（頭脳はまだ）。first = 決めてある言葉が、用意を待っている
 /** 描けない端末・部品が読めない時。トップからは動かさず、波の写真1枚と入力欄を残す（別のページへ送ると、検索エンジンがトップを引っ越したと受け取る）。
  *  歌のリンク（?s=）で来た人だけ、その曲のページへ送る */
 function bail() {
   const k = new URLSearchParams(location.search).get('s'); if (/^[a-z0-9]+$/.test(k || '')) return location.replace(`${UP}${L === 'ja' ? '' : 'en/'}song/${k}/`);
-  still = true; root.classList.add('still'); (async () => { if (!list.length) list = (await get('songs.json')).songs; if (!brain) await loadBrain(); yes(); })().catch(no);
+  still = true; root.classList.add('still'); (async () => { if (!list.length) list = (await get('songs.json')).songs; open(); await Promise.all(FIRST.map(learn)); if (!brain) await loadBrain(); yes(); })().catch(no);
 }
 // 端末が描画を打ち切った時（長く裏に置いた時など）は、画面に戻ってから開き直す。1分のうちに続けて起きる端末では描くのをやめる
 cv.addEventListener('webglcontextlost', () => {
@@ -377,8 +405,9 @@ async function start() {
   const vao = (d, i) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); if (i) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW); } return v; };
   G.gv = vao(P, I); G.gn = I.length; G.qv = vao(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
   N = NMAX = +Q.get('n') || (phone ? 320000 : 620000); size(); requestAnimationFrame(draw);
-  loadBrain().then(() => { yes(); if ($('#w').value) glow($('#w').value.trim()); }).catch(no);
-  const k = Q.get('s'); if (k && G.ix[k] !== undefined) { const i = +Q.get('l') || 0; $('#home').hidden = true; $('#gift').hidden = false; light([G.ix[k]]); song(k).catch(() => 0); get(`s/${k}.json`).then(d => { meta[k + i] = d.lines[i]?.[1] ?? 0; cue(k, Math.max(0, meta[k + i] - 1)); }).catch(() => 0); $('#giftB').onclick = () => { $('#gift').hidden = true; $('#home').hidden = false; go({ k, i }, !mine); mine = false; words(); }; }
+  open(); // 頭脳（1.4MB）は、いま出す歌の部品と電波を取り合わないように、その後で読む
+  const set = Promise.all(FIRST.map(learn)); (first ? set : Promise.resolve()).then(() => Promise.all([...cache.values()].map(p => p.catch(() => 0)))).then(loadBrain).then(() => { yes(); if (cur) { label(); if (asked) ranked = rank(asked) || []; } if ($('#w').value) glow($('#w').value.trim()); }).catch(no);
+  const k = Q.get('s'); if (k && G.ix[k] !== undefined) { const i = +Q.get('l') || 0; $('#home').hidden = true; $('#gift').hidden = false; light([G.ix[k]]); song(k).catch(() => 0); get(`s/${k}.json`).then(d => { meta[k + i] = d.lines[i]?.[1] ?? 0; cue(k, Math.max(0, meta[k + i] - 1)); }).catch(() => 0); $('#giftB').onclick = () => { track('hero_cta', { cta: mine ? 'henka_replay' : 'henka_gift_open', song_key: k }); $('#gift').hidden = true; $('#home').hidden = false; go({ k, i }, !mine); mine = false; words(); }; }
 }
 start().catch(e => { console.error(e); G = null; bail(); });
 if (Q.has('debug')) window.__h = { st, au, think, feats, fnv, V, get ink() { return ink; }, get N() { return N; }, get cur() { return cur; } };

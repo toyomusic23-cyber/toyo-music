@@ -71,6 +71,8 @@ input::placeholder{color:var(--dim);opacity:1}
 .more button{padding:11px 0}
 .svc{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
 .svc a{padding:7px 0}
+@media (max-width:374px){.more{gap:6px 8px;font-size:13px}.svc{gap:4px 6px;font-size:11px}.svc a{padding:8px 0}}
+@media (max-width:389px){[lang=en] .svc{gap:4px 6px;font-size:11px}[lang=en] .svc a{padding:8px 0}} /* 幅360でも、どちらも1段に収める */
 
 #gift{display:grid;place-content:end center;justify-items:center;gap:30px;text-align:center;z-index:4;padding:24px 24px max(9vh,48px)}
 #gift p{font:800 clamp(27px,7.4vw,46px)/1.45 var(--min);white-space:pre-line;text-wrap:balance}

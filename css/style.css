@@ -392,6 +392,8 @@ a.chip:hover{border-color:var(--paper)}
 .related .catalog{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){
   .song-main{grid-template-columns:1fr}
+  /* 背の低い画面だけジャケットを縮め、試聴と Spotify のボタンを最初の画面に入れる */
+  .song-art{width:min(100%,max(180px,calc(100vh - 300px)));width:min(100%,max(180px,calc(100svh - 300px)))}
   .related .catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .doc{max-width:760px;margin:0 auto;padding:calc(96px + env(safe-area-inset-top)) var(--gut) 80px}
@@ -409,6 +411,7 @@ html.js .static-list{display:none}
 /* aspect-ratio 非対応（Safari 14 以前）でジャケの枠が高さ0にならないように */
 @supports not (aspect-ratio:1/1){
   .song-art,.sheet-art,.card-art,.pick-art,.rail-card .art{height:0;padding-top:100%}
+  .song-art{width:auto}   /* 高さが列の幅で決まるので、幅だけ縮めると縦長になる */
   .card-art img,.pick-art img,.pick-art video,.rail-card img{position:absolute;inset:0}
   .mv-frame{height:0;padding-top:56.25%}   /* MV は今は横長だけ（縦の MV を載せる時は要調整） */
 }
