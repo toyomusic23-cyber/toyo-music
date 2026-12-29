@@ -113,6 +113,11 @@ const SONGS = [
   { key:"bakaosame", title:"ばか納め", mood:"Jersey club rap", spotifyId:"1vACUEGYgjc2lrhPTuyOsA" },
   { key:"coinlaundry", title:"夜のコインランドリー", mood:"minimal emotional pop",
     spotifyId:"25cGbl0VWBbzOahzYLoSVI", appleUrl:"https://music.apple.com/jp/album/%E5%A4%9C%E3%81%AE%E3%82%B3%E3%82%A4%E3%83%B3%E3%83%A9%E3%83%B3%E3%83%89%E3%83%AA%E3%83%BC/6775728890?i=6775728891", featured:true },
+  { key:"jaanekeshi", title:"じゃあねを取り消す", mood:"Jersey club rap", spotifyId:"40zZ1iCdDmGjPcR24i7nID" },
+  { key:"matahoreteru", title:"また惚れてる", mood:"chamber folk rock", spotifyId:"1FRoKVa0SH1nml3V2qJgDV" },
+  { key:"toshikoseru", title:"年は越せる", mood:"jangle pop indie rock", spotifyId:"1oxV6qEri9vUU1wMyxHGFX" },
+  { key:"hayatsukuna", title:"早く着かないで", mood:"melodic drill rap", spotifyId:"263RBEwJYZfaKtwULWw7HC" },
+  { key:"nakuriyu", title:"泣く理由", mood:"folk soul waltz", spotifyId:"1I7a4pEfVipqNVN5bXHvYi" },
 ];
 
 // ==== build:meta（2026-09-26 サイト刷新。scripts/site_meta.py が作る。手で直すなら SONGS の行に書けばそちらが優先）====
@@ -218,7 +223,12 @@ const SONG_META = {
   "shibaimake": {"preview": true},
   "junchogokko": {"preview": true},
   "bakaosame": {"preview": true},
-  "coinlaundry": {"scene": ["night"], "time": ["night"], "line": "洗濯物と、まだ捨てられない気持ちが一緒に回る夜の歌", "pick": 1, "rank": 1, "preview": true, "spotifyId": "25cGbl0VWBbzOahzYLoSVI", "appleUrl": "https://music.apple.com/jp/album/%E5%A4%9C%E3%81%AE%E3%82%B3%E3%82%A4%E3%83%B3%E3%83%A9%E3%83%B3%E3%83%89%E3%83%AA%E3%83%BC/6775728890?i=6775728891", "youtubeUrl": "https://music.youtube.com/playlist?list=OLAK5uy_l974xpscjhoqdBgnzTNv935oqLUPxlWDo", "amazonUrl": "https://music.amazon.co.jp/albums/B0H3D1P1SK"}
+  "coinlaundry": {"scene": ["night"], "time": ["night"], "line": "洗濯物と、まだ捨てられない気持ちが一緒に回る夜の歌", "pick": 1, "rank": 1, "preview": true, "spotifyId": "25cGbl0VWBbzOahzYLoSVI", "appleUrl": "https://music.apple.com/jp/album/%E5%A4%9C%E3%81%AE%E3%82%B3%E3%82%A4%E3%83%B3%E3%83%A9%E3%83%B3%E3%83%89%E3%83%AA%E3%83%BC/6775728890?i=6775728891", "youtubeUrl": "https://music.youtube.com/playlist?list=OLAK5uy_l974xpscjhoqdBgnzTNv935oqLUPxlWDo", "amazonUrl": "https://music.amazon.co.jp/albums/B0H3D1P1SK"},
+  "jaanekeshi": {"preview": true},
+  "matahoreteru": {"preview": true},
+  "toshikoseru": {"preview": true},
+  "hayatsukuna": {"preview": true},
+  "nakuriyu": {"preview": true}
 };
 Object.assign(ARTIST_LINKS, {"apple": "https://music.apple.com/jp/artist/toyo/6779991937", "youtube": "https://music.youtube.com/channel/UC1kZ_lJTKYvof_bPutbfoWg"});
 SONGS.forEach(s => { const m = SONG_META[s.key]; if (m) for (const k in m) if (s[k] == null) s[k] = m[k]; });
@@ -226,7 +236,7 @@ SONGS.forEach(s => { const m = SONG_META[s.key]; if (m) for (const k in m) if (s
 
 // 新曲（2026-12-08 直し・Toyo「新曲のところ変わってなくない？」）: 「新曲」の欄と NEW の印は、このリストの曲だけに出す（新しい順・12曲まで）。
 // 前は 10 月に手で付けた isNew の印のままで、その後に載せた曲が新曲に出なかった。曲を載せたら先頭に足し、13曲目以降を消す（release-onboard.md の手順4）。
-const NEW_SONGS = ["bakaosame", "junchogokko", "shibaimake", "kashinige", "shiawasemake", "zenzenheta", "sokkade", "sukinakuse", "onajigaitai", "mukatsuku", "kiribanashi", "yujindaihyo"];
+const NEW_SONGS = ["jaanekeshi", "matahoreteru", "toshikoseru", "hayatsukuna", "nakuriyu", "bakaosame", "junchogokko", "shibaimake", "kashinige", "shiawasemake", "zenzenheta", "sokkade"];
 SONGS.forEach(s => { s.isNew = NEW_SONGS.includes(s.key); });
 
 // ---- リンク生成（直リンク or 検索フォールバック）----
