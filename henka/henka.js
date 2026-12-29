@@ -307,14 +307,16 @@ async function submit(via) {
   $('#w').blur(); asked = v; if (!brain) { unlock(); try { await ready; } catch { return toast(T[L].fail); } } const r = pick(v); if (!r) return; glow(v); track('hero_cta', { cta: 'henka_' + via, song_key: r.k }); go(r);
 }
 /** iPhone は、押した瞬間に鳴らし始めないと後から音を出せない */
-function unlock() { au.muted = true; au.play().then(() => { au.pause(); au.muted = false; }, () => { au.muted = false; }); }
+let opening = 0;
+function unlock() { const n = ++opening; au.muted = true; au.play().then(() => { if (n === opening) { au.pause(); au.muted = false; } }, () => { if (n === opening) au.muted = false; }); }
 async function go(r) {
-  used.push(r.k); const at = Math.max(0, lineAt(r) - 1); cue(r.k, at); au.volume = 1; const p = au.play(); p?.catch(() => 0);
+  used.push(r.k); const at = Math.max(0, lineAt(r) - 1); opening++; au.muted = false; cue(r.k, at); au.volume = 1; const p = au.play(); p?.catch(() => 0);
   let d; try { d = await song(r.k); } catch { au.pause(); return toast(T[L].fail); }
   line0 = d.lines[r.i]?.[1] ?? 0; const from = st.m; if (from > .5) await new Promise(ok => { act = { kind: 'out', t0: performance.now(), from, s: st.solid, done: ok }; });
   ink.forEach(x => gl.deleteTexture(x.t)); ink = []; shown = -1; cur = d; d.i = r.i; frame(d);
   for (const k of ['cov', 'dep']) gl.deleteTexture(G[k]); G.cov = tex(d.cover, true); G.dep = tex(d.depthImg); st.push = 0; act = { kind: 'in', t0: performance.now(), from: 0 };
   if (au.currentTime > line0 - .45 && !au.paused) au.currentTime = Math.max(0, line0 - 1); // 読み込みに時間がかかった時は、頭の行からやり直す
+  if (au.paused && !au.ended) au.play().catch(() => 0); // 読み込みの順番で止まっていたら、もう一度鳴らす
   label(); state('reply'); $('#shade').style.opacity = 1; track('preview_play', { song_title: d.title, song_key: d.key });
   history.replaceState(null, '', `?s=${d.key}&l=${r.i}`);
 }
