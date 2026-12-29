@@ -20,6 +20,7 @@ const T = {
 };
 let kept = ''; try { kept = sessionStorage.getItem('henka_lang') || ''; } catch { }
 let L = Q.get('lang') || kept || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'); if (!T[L]) L = 'en';
+if (!Q.has('lang') && /bot|crawl|Google-InspectionTool/i.test(navigator.userAgent)) L = 'ja'; // 検索の読み取り機は英語設定で来る。トップは日本語の題で載せたいので、書いてある日本語のまま見せる（英語は en/ が受け持つ）
 const track = (event, o = {}) => { (window.dataLayer = window.dataLayer || []).push({ event, song_title: undefined, song_key: undefined, platform: undefined, location: 'henka', cta: undefined, scene: undefined, player: undefined, ...o }); };
 
 /* ───────── 言葉 ───────── */
