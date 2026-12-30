@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/music/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/night/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/music/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/night/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/heartbreak/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/love/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/feel/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/love/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/feel/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/boost/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/focus/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/scene/move/</loc><lastmod>2026-12-29</lastmod></url>
@@ -107,7 +107,8 @@
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/song/toshikoseru/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/song/hayatsukuna/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/song/nakuriyu/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/song/damatte/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/song/lostfound/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/song/seikatsukon/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/song/sainou/</loc><lastmod>2026-12-29</lastmod></url>
@@ -205,5 +206,6 @@
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/song/toshikoseru/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/song/hayatsukuna/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/song/nakuriyu/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://toyomusic23-cyber.github.io/toyo-music/en/song/damatte/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://toyomusic23-cyber.github.io/toyo-music/privacy/</loc></url>
 </urlset>

@@ -118,6 +118,7 @@ const SONGS = [
   { key:"toshikoseru", title:"年は越せる", mood:"jangle pop indie rock", spotifyId:"1oxV6qEri9vUU1wMyxHGFX" },
   { key:"hayatsukuna", title:"早く着かないで", mood:"melodic drill rap", spotifyId:"263RBEwJYZfaKtwULWw7HC" },
   { key:"nakuriyu", title:"泣く理由", mood:"folk soul waltz", spotifyId:"1I7a4pEfVipqNVN5bXHvYi" },
+  { key:"damatte", title:"黙ってはしゃぐ", mood:"chamber folk pop", spotifyId:"7z6Dv3gC4DGPTu7H8BMssU" },
 ];
 
 // ==== build:meta（2026-09-26 サイト刷新。scripts/site_meta.py が作る。手で直すなら SONGS の行に書けばそちらが優先）====
@@ -228,7 +229,8 @@ const SONG_META = {
   "matahoreteru": {"preview": true, "appleUrl": "https://music.apple.com/jp/album/%E3%81%BE%E3%81%9F%E6%83%9A%E3%82%8C%E3%81%A6%E3%82%8B/6853431204?i=6853431205", "youtubeUrl": "https://music.youtube.com/watch?v=aj_0nMUt1-U"},
   "toshikoseru": {"preview": true, "appleUrl": "https://music.apple.com/jp/album/%E5%B9%B4%E3%81%AF%E8%B6%8A%E3%81%9B%E3%82%8B/6853436312?i=6853436313", "youtubeUrl": "https://music.youtube.com/watch?v=8YA0HygefN4"},
   "hayatsukuna": {"preview": true, "appleUrl": "https://music.apple.com/jp/album/%E6%97%A9%E3%81%8F%E7%9D%80%E3%81%8B%E3%81%AA%E3%81%84%E3%81%A7/6853428924?i=6853428925", "youtubeUrl": "https://music.youtube.com/watch?v=GouOE-PWHms"},
-  "nakuriyu": {"preview": true, "appleUrl": "https://music.apple.com/jp/album/%E6%B3%A3%E3%81%8F%E7%90%86%E7%94%B1/6853418844?i=6853418847", "youtubeUrl": "https://music.youtube.com/watch?v=WpjuKTVuhjg"}
+  "nakuriyu": {"preview": true, "appleUrl": "https://music.apple.com/jp/album/%E6%B3%A3%E3%81%8F%E7%90%86%E7%94%B1/6853418844?i=6853418847", "youtubeUrl": "https://music.youtube.com/watch?v=WpjuKTVuhjg"},
+  "damatte": {"preview": true}
 };
 Object.assign(ARTIST_LINKS, {"apple": "https://music.apple.com/jp/artist/toyo/6779991937", "youtube": "https://music.youtube.com/channel/UC1kZ_lJTKYvof_bPutbfoWg"});
 SONGS.forEach(s => { const m = SONG_META[s.key]; if (m) for (const k in m) if (s[k] == null) s[k] = m[k]; });
@@ -236,7 +238,7 @@ SONGS.forEach(s => { const m = SONG_META[s.key]; if (m) for (const k in m) if (s
 
 // 新曲（2026-12-08 直し・Toyo「新曲のところ変わってなくない？」）: 「新曲」の欄と NEW の印は、このリストの曲だけに出す（新しい順・12曲まで）。
 // 前は 10 月に手で付けた isNew の印のままで、その後に載せた曲が新曲に出なかった。曲を載せたら先頭に足し、13曲目以降を消す（release-onboard.md の手順4）。
-const NEW_SONGS = ["jaanekeshi", "matahoreteru", "toshikoseru", "hayatsukuna", "nakuriyu", "bakaosame", "junchogokko", "shibaimake", "kashinige", "shiawasemake", "zenzenheta", "sokkade"];
+const NEW_SONGS = ["damatte", "jaanekeshi", "matahoreteru", "toshikoseru", "hayatsukuna", "nakuriyu", "bakaosame", "junchogokko", "shibaimake", "kashinige", "shiawasemake", "zenzenheta"];
 SONGS.forEach(s => { s.isNew = NEW_SONGS.includes(s.key); });
 
 // ---- リンク生成（直リンク or 検索フォールバック）----
