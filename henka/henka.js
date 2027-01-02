@@ -78,7 +78,20 @@ function think(t) {
 }
 /** 曲名（日本語・ローマ字・英題）をそのまま打った人には、その曲を返す。「Toyo 曲名」の形も同じ */
 const bare = s => (s || '').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\p{Z}\p{C}]+/gu, '');
-function named(t) { const v = bare(t), w = v.replace(/^toyo|toyo$/g, ''); return list.find(s => [s[1], s[2], s[3]].some(x => x && (bare(x) === v || bare(x) === w)))?.[0]; }
+/** かなだけで打った曲名（せいかつこん・ほーむのかぜ）も、ローマ字の読みと音で照らす。音が丸ごと同じ時だけ（一覧の検索 app.js の sound と同じ変換＋助詞の は・へ・を） */
+const KANA = Object.fromEntries('あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ゔvu'.split(' ').map(x => [x[0], x.slice(1)]));
+const YOON = { ゃ: 'ya', ゅ: 'yu', ょ: 'yo', ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o' };
+function sound(t) {
+  let o = '', small = false;
+  for (const c of bare(t).replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96))) {
+    if (c === 'っ') { small = true; continue; } if (c === 'ー') continue;
+    if (YOON[c]) { o = o.replace(/[aiueo]$/, '') + (/(sh|ch|j)i$/.test(o) ? YOON[c].slice(-1) : YOON[c]); continue; }
+    const r = KANA[c] || c; o += (small ? r[0] : '') + r; small = false;
+  }
+  return o.replace(/ha/g, 'wa').replace(/he/g, 'e').replace(/wo/g, 'o').replace(/ou/g, 'o').replace(/([aiueo])\1+/g, '$1');
+}
+const byKana = v => { if (!/^[ぁ-ゖァ-ヶー]{3,}$/.test(v)) return; const q = sound(v); return list.find(s => [s[1], s[3]].some(x => x && sound(x) === q)); };
+function named(t) { const v = bare(t), w = v.replace(/^toyo|toyo$/g, ''); return (list.find(s => [s[1], s[2], s[3]].some(x => x && (bare(x) === v || bare(x) === w))) || byKana(w))?.[0]; }
 /** 最初に並ぶ3つの言葉（日英）の返事。頭脳が届くのを待たずに返せるよう、曲と行を決めておく。行の番号は試聴を切り直すと変わるので、歌詞の文から探す */
 const FIRST = [
   { w: ['なんか疲れた', 'I’m so tired'], a: [['meitei', '今日も生き延びた'], ['jihanki', '温かい缶コーヒーを開けたら'], ['shinpai', '「ちゃんと寝てる？」と聞かれた']] },
