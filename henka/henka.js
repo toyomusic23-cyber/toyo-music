@@ -117,7 +117,7 @@ au.addEventListener('error', () => { if (root.dataset.s === 'reply') toast(T[L].
 $('#pp').onclick = () => { if (!au.paused) return au.pause(); if (au.ended || au.currentTime >= 29.8) au.currentTime = Math.max(0, line0 - 1); au.play().catch(() => 0); };
 
 /* ───────── 描く ───────── */
-const cv = $('#gl'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+const cv = $('#gl'), gl = cv.getContext('webgl2', { antialias: devicePixelRatio < 2, alpha: false, powerPreference: 'high-performance' }); // ふちのギザギザ取りは、細かい画面では要らない
 const COMMON = `#version 300 es
 precision highp float;precision highp int;
 uniform float uT,uLow,uMid,uS,uAmp,uSolid;uniform vec2 uPan;uniform mat4 uVP;uniform sampler2D uCov,uDep;
@@ -126,8 +126,8 @@ vec3 photo(vec2 u,float d){float z=(d-.35)*uAmp;return O+vec3(vec2((u.x-.5)*uS-u
 uint H(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}
 float F(uint x){return float(x>>8)/16777216.;}
 `;
-const PV = COMMON + `
-uniform uint uCnt;uniform float uM,uPx,uFocus,uRip,uN,uMax,uTS;uniform vec2 uG,uAt;uniform float uA[5];uniform vec4 uSpot[5];uniform int uTop[5];uniform vec3 uEye;uniform sampler2D uAtl,uAtd;out vec3 vC;
+/** 波の形と、写真の面が張ってある割合（1=写真・0=粒だけ。波の先へ行くほど粒にほどける） */
+const WAVE = `
 vec3 wave(float x,float s,float hw,out vec3 n){
   float side=smoothstep(.72,-.78,x/hw),sf=.34,R=mix(2.1,4.5,side),th=mix(.55,3.85,side);vec3 p;
   if(s<sf){p=vec3(x,0.,mix(5.6,-3.2,s/sf));n=vec3(0,1,0);}
@@ -135,7 +135,12 @@ vec3 wave(float x,float s,float hw,out vec3 n){
   float u=.2*sin(x*.8+uT*.55+s*6.)+.13*sin(x*1.9-uT*.8+s*13.)+.05*sin(x*4.3+uT*1.3-s*21.);
   float d=distance(p.xz,vec2(0.,4.6));u+=.5*exp(-pow((d-uRip*7.5)*1.1,2.))*exp(-uRip*1.1);
   return p+n*u;}
-void main(){
+float skin(float s){return (1.-smoothstep(.74,.93,s))*(1.-smoothstep(0.,.12,uM));}
+vec3 tone(vec3 c,vec3 w,float s){return pow(c,vec3(1.08))*1.42*exp(-max(0.,length(vec3(1.,1.6,6.)-w)-5.)*.035)*mix(.16,1.,smoothstep(.06,.42,s));}
+`;
+const PV = COMMON + `
+uniform uint uCnt;uniform float uM,uPx,uFocus,uRip,uN,uMax,uTS;uniform vec2 uG,uAt;uniform float uA[5];uniform vec4 uSpot[5];uniform int uTop[5];uniform vec3 uEye;uniform sampler2D uAtl,uAtd;out vec3 vC;
+${WAVE}void main(){
   uint id=uint(gl_VertexID),C=uint(uG.x),tn=uint(uG.x*uG.y),tl=id%tn,k=id/tn;
   float r1=F(H(id+1u)),r2=F(H(id*3u+7u)),r3=F(H(id*5u+11u)),r4=F(H(id*7u+13u));
   vec2 tu=vec2(F(k*3242174889u+H(tl)),F(k*2447445414u+H(tl+977u)));
@@ -145,20 +150,20 @@ void main(){
   vec2 au=(vec2(float(sg%uint(uAt.x)),float(sg/uint(uAt.x)))+clamp(vec2(t0.x,1.-t0.y),.012,.988))/uAt;
   vec3 c=textureLod(uAtl,au,0.).rgb;float rel=textureLod(uAtd,au,0.).r;
   vec3 n,w=wave(x,s,hw,n);
-  w+=n*(rel-.3)*.62*uTS/1.5;
+  w+=n*(rel-.3)*mix(.1,.62,smoothstep(.8,.97,s))*uTS/1.5;
   float cr=smoothstep(.86,1.,s)*step(r1,.5),f=fract(uT*.11+r2);
   w+=cr*vec3((r3-.5)*1.6+f*.9,-f*f*3.4+f*.9*r4,f*3.2);
-  float gd=length(vec3(1.,1.6,6.)-w);
-  c=pow(c,vec3(1.08))*1.42*exp(-max(0.,gd-5.)*.035)*mix(.16,1.,smoothstep(.06,.42,s));
+  float hid=step(r2,skin(s+.13)*1.001); // 粒は、写真がほどける手前から重ねておく（境目に穴を見せない）
+  c=tone(c,w,s);
   c=mix(c,vec3(.96,.94,.89),cr*.75*(1.-f));
   c*=mix(1.,.26,uFocus);
   if(a>.002){float k=smoothstep(r4*.45,r4*.45+.55,a);vec2 q=vec2(F(id*3242174889u+77u),F(id*2447445414u+77u));uint g=uint(uTop[si]);
     vec2 qa=(vec2(float(g%uint(uAt.x)),float(g/uint(uAt.x)))+clamp(q,.012,.988))/uAt;float qd=textureLod(uAtd,qa,0.).r;
     vec3 ce=uSpot[si].xyz,fw=normalize(uEye-ce),rt=normalize(cross(vec3(0,1,0),fw)),up=cross(fw,rt);float sz0=uSpot[si].w;
     vec3 bp=ce+(rt*(q.x-.5)+up*(.5-q.y))*sz0+fw*(qd-.4)*sz0*.34+vec3(0,.05*sin(uT*.9+float(si)*2.),0);
-    vec3 md=mix(w,bp,k)+(1.-k)*k*2.4*vec3((r1-.5)*1.4,.8,1.4);w=md;c=mix(c,textureLod(uAtl,qa,0.).rgb*1.04,k);a=k;}else a=0.;
+    vec3 md=mix(w,bp,k)+(1.-k)*k*2.4*vec3((r1-.5)*1.4,.8,1.4);w=md;c=mix(c,textureLod(uAtl,qa,0.).rgb*1.04,k);hid=step(r1,smoothstep(.8,.97,a)*(1.-smoothstep(0.,.1,uM))*1.001);a=k;}else a=0.;
   vec2 pu=vec2((float(tl%C)+t0.x)/uG.x,1.-fract((float(tl/C)+t0.y)/uG.y+uT*.0035));float d=textureLod(uDep,pu,0.).r;
-  vec3 ph=photo(pu,d);float dust=step(r1,.02);
+  vec3 ph=photo(pu,d);float dust=step(r1,.006);
   ph+=dust*vec3(sin(uT*.21+r2*40.),cos(uT*.17+r3*40.),0.)*.35+dust*vec3(0,0,r4*2.6+uMid*.25);
   float dl=.3*pu.y+.14*pu.x+.08*r2,e=smoothstep(dl,dl+.47,uM);
   vec3 ct=mix(w,ph,.55)+vec3((r3-.5)*.9,1.5+.8*sin(pu.x*5.+uT)+(r4-.5)*.7,2.5+(r2-.5)*1.1+.6*cos(pu.x*7.));
@@ -169,15 +174,44 @@ void main(){
   sz*=mix(1.,.62,cr)*1.;if(a>0.&&si>=0)sz*=mix(1.,uSpot[si].w/sqrt(uN*(si==0?.17:.0425))/(uTS/sqrt(uN/(uG.x*uG.y)))*1.12,a*(1.-e));sz*=mix(1.,mix(1.-uSolid,.8,dust),step(.999,uM));
   gl_Position=uVP*vec4(p,1.);
   float px=uPx*sz/gl_Position.w;vC=c;
-  if(px<.35||gl_Position.w<.05){gl_Position=vec4(2.,2.,2.,1.);px=1.;}
+  if(px<.35||gl_Position.w<.05||hid>.5){gl_Position=vec4(2.,2.,2.,1.);px=1.;}
   gl_PointSize=clamp(px,1.,mix(uMax*.62,uMax,e));}`;
 const PF = `#version 300 es
 precision highp float;in vec3 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q);if(r>.25)discard;o=vec4(vC*(1.08-.9*r),1.);}`;
+/** 波に張る写真の面。粒だけだと穴が空いて粗く見えるので、下に本物の写真を敷く。1枚=1つの四角で、行は粒と同じ速さで流れる */
+const SV = COMMON + `
+in vec2 aU;uniform float uM,uRip,uTS;uniform vec2 uG,uAt;uniform uint uCnt;uniform sampler2D uAtl,uAtd;out vec2 vA,vU;out vec3 vW;out float vS;flat out uint vT;
+${WAVE}
+void main(){
+  uint C=uint(uG.x),R=uint(uG.y),id=uint(gl_InstanceID);float go=uT*.0035*uG.y,sl=float(id/C)-1.;
+  uint col=id%C,row=uint(mod(sl-floor(go),uG.y)+.5)%R,sg=(row*C+col)%uCnt;vT=row*C+col;vU=aU;
+  float hw=uG.x*uTS*.5,s=(sl+fract(go)+aU.y)/uG.y,x=((float(col)+aU.x)/uG.x-.5)*2.*hw;vS=s;
+  vA=(vec2(float(sg%uint(uAt.x)),float(sg/uint(uAt.x)))+clamp(vec2(aU.x,1.-aU.y),.014,.986))/uAt;
+  vec2 b=smoothstep(vec2(0.),vec2(.12),aU)*smoothstep(vec2(0.),vec2(.12),1.-aU);vec3 n,w=wave(x,s,hw,n);
+  w+=n*(textureLod(uAtd,vA,0.).r-.3)*.1*b.x*b.y*uTS/1.5;vW=w;gl_Position=uVP*vec4(w,1.);}`;
+const SF = COMMON + `
+uniform float uM,uRip,uFocus;uniform sampler2D uAtl;in vec2 vA,vU;in vec3 vW;in float vS;flat in uint vT;out vec4 o;
+${WAVE}
+void main(){uvec2 g=uvec2(vU*96.);if(vS<0.||F(H(g.x+g.y*4099u+vT*65537u))>skin(vS)*1.001)discard;
+  o=vec4(tone(texture(uAtl,vA).rgb,vW,vS)*mix(1.,.26,uFocus),1.);}`;
+/** 打った言葉に合う5枚。粒が集まり切ったら、本物の写真に替わる */
+const QV = COMMON + `
+in vec2 aU;uniform vec2 uAt;uniform float uA[5];uniform vec4 uSpot[5];uniform int uTop[5];uniform vec3 uEye;uniform sampler2D uAtd;out vec2 vA,vU;flat out float vOn;flat out int vI;
+void main(){int i=gl_InstanceID;uint g=uint(uTop[i]);vI=i;vU=aU;vOn=smoothstep(.8,.97,uA[i]);
+  vA=(vec2(float(g%uint(uAt.x)),float(g/uint(uAt.x)))+clamp(aU,.014,.986))/uAt;
+  vec2 b=smoothstep(vec2(0.),vec2(.14),aU)*smoothstep(vec2(0.),vec2(.14),1.-aU);float z=uSpot[i].w,d=mix(.4,textureLod(uAtd,vA,0.).r,b.x*b.y);
+  vec3 ce=uSpot[i].xyz,fw=normalize(uEye-ce),rt=normalize(cross(vec3(0,1,0),fw)),up=cross(fw,rt);
+  gl_Position=uVP*vec4(ce+(rt*(aU.x-.5)+up*(.5-aU.y))*z+fw*(d-.4)*z*.2+vec3(0,.05*sin(uT*.9+float(i)*2.),0),1.);}`;
+const QF = COMMON + `
+uniform float uM,uHiOn;uniform sampler2D uAtl,uHi;in vec2 vA,vU;flat in float vOn;flat in int vI;out vec4 o;
+void main(){uvec2 g=uvec2(vU*220.);if(F(H(g.x+g.y*4099u+uint(vI)*65537u))>vOn*(1.-smoothstep(0.,.1,uM))*1.001||vOn<=0.)discard;
+  vec3 c=texture(uAtl,vA).rgb,h=texture(uHi,vU).rgb;if(vI==0)c=mix(c,h,uHiOn);
+  vec2 e=min(vU,1.-vU)/fwidth(vU);float a=clamp(min(e.x,e.y),0.,1.);o=vec4(c*1.04*a,a);}`;
 const MV = COMMON + `in vec2 aU;out vec2 vU;void main(){vU=aU;float d=textureLod(uDep,aU,0.).r;gl_Position=uVP*vec4(photo(aU,d),1.);}`;
 const MF = COMMON + `uniform vec2 uRes;uniform float uGrade;in vec2 vU;out vec4 o;void main(){
   uvec2 g=uvec2(vU*420.);if(F(H(g.x+g.y*4099u))>uSolid*1.001)discard;
   vec3 c=texture(uCov,vU).rgb;vec2 q=gl_FragCoord.xy/uRes-.5;float v=1.-.85*dot(q,q)*1.6;
-  c=pow(c,vec3(1.06))*uGrade*(1.+.16*uMid)*v;c+=(F(H(uint(gl_FragCoord.x)+uint(gl_FragCoord.y)*8191u+uint(uT*24.)))-.5)*.035;o=vec4(c,1.);}`;
+  c=pow(c,vec3(1.06))*uGrade*(1.+.16*uMid)*v;c+=(F(H(uint(gl_FragCoord.x)+uint(gl_FragCoord.y)*8191u+uint(uT*24.)))-.5)*.018;o=vec4(c,1.);}`;
 const TV = COMMON + `in vec2 aU;uniform vec4 uBox;uniform float uZ;out vec2 vU;void main(){vU=aU;gl_Position=uVP*vec4(O+vec3(uBox.x+(aU.x-.5)*uBox.z,uBox.y+(.5-aU.y)*uBox.w,uZ),1.);}`;
 const TF = `#version 300 es
 precision highp float;uniform sampler2D uTx;uniform float uRev,uOut;uniform vec3 uCol;in vec2 vU;out vec4 o;
@@ -193,17 +227,22 @@ function prog(v, f) {
   const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a.replace('[0]', '')] = gl.getUniformLocation(p, a); } return { p, u };
 }
 function tex(im, mip) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (mip) gl.generateMipmap(gl.TEXTURE_2D); return t; }
+/** 並べた1枚絵。隣の写真がにじまない段までの縮小版を使い、斜めの面でもぼけないようにする */
+function atlas(im) { const t = tex(im, true), x = gl.getExtension('EXT_texture_filter_anisotropic'); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 2); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t; }
+/** 真ん中に出す1枚は、大きい写真が届いたら替える */
+function sharpen(i) { const k = list[i]?.[0]; if (!k || LEAN || G.hiKey === k) return; G.hiKey = k; G.hiOn = 0; img(`../covers/${k}-${PHONE ? 640 : 1280}.webp`).then(im => { if (G.hiKey !== k) return; gl.deleteTexture(G.hi); G.hi = tex(im, true); G.hiOn = 1; }, () => { if (G.hiKey === k) G.hiKey = ''; }); }
 const persp = (f, a, n, z) => { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0]; };
 const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
 const look = (e, c) => { const z = norm(sub(e, c)), x = norm(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]; };
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
 
+const PHONE = matchMedia('(pointer:coarse)').matches, LEAN = !!navigator.connection?.saveData; // LEAN = 通信量を抑える設定の人には、大きい写真を送らない
 const FOV = 45 * Math.PI / 180, D = 5, V = { w: 0, h: 0, asp: 1, port: false, dpr: 1 };
 let G = null, N = 0, NMAX = 0;
 const st = { m: 0, solid: 0, focus: 0, rip: 9, S: 6, amp: 1.2, pan: [0, 0], grade: .8, act: new Float32Array(5), goal: new Float32Array(5), spot: new Float32Array(20), top: new Int32Array(5), next: null, low: 0, mid: 0, px: 0, py: 0, tx: 0, ty: 0, push: 0 };
 const world = () => { const h = 2 * D * Math.tan(FOV / 2); return { h, w: h * V.asp }; };
 function size() {
-  V.w = innerWidth; V.h = innerHeight; V.asp = V.w / V.h; V.port = V.asp < 1; V.dpr = Math.min(devicePixelRatio || 1, 2) * (V.q || 1);
+  V.w = innerWidth; V.h = innerHeight; V.asp = V.w / V.h; V.port = V.asp < 1; V.dpr = Math.min(devicePixelRatio || 1, PHONE ? 3 : 2) * (V.q || 1);
   cv.width = Math.round(V.w * V.dpr); cv.height = Math.round(V.h * V.dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height); if (cur) frame(cur);
 }
 /** 写真をどう切り取るか。主役（手前にある物）を画面の決まった位置へ寄せる */
@@ -302,9 +341,13 @@ function draw(now) {
   const VP = mul(persp(fov, V.asp, .05, 60), look(eye, tgt)), px = cv.height / 2 / Math.tan(fov / 2);
   gl.clearColor(.027, .027, .031, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
   const base = ({ u }) => { gl.uniform1f(u.uT, T1 % 4000); gl.uniform1f(u.uLow, st.low); gl.uniform1f(u.uMid, st.mid); gl.uniform1f(u.uS, st.S); gl.uniform1f(u.uAmp, st.amp); gl.uniform1f(u.uSolid, st.solid); gl.uniform2fv(u.uPan, st.pan); gl.uniformMatrix4fv(u.uVP, false, VP); [[G.cov, 'uCov', 0], [G.dep, 'uDep', 1]].forEach(([x, n, i]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u[n], i); }); };
+  const pics = u => [[G.atl, 'uAtl', 2], [G.atd, 'uAtd', 3], [G.hi, 'uHi', 4]].forEach(([x, n, i]) => { if (!u[n]) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u[n], i); });
   if (st.solid > 0) { gl.useProgram(G.mesh.p); base(G.mesh); gl.uniform2f(G.mesh.u.uRes, cv.width, cv.height); gl.uniform1f(G.mesh.u.uGrade, st.grade); gl.bindVertexArray(G.gv); gl.drawElements(gl.TRIANGLES, G.gn, gl.UNSIGNED_INT, 0); }
   { const { p, u } = G.pts; gl.useProgram(p); base(G.pts); gl.bindVertexArray(G.nv); gl.uniform1ui(u.uCnt, list.length); gl.uniform1f(u.uM, st.m); gl.uniform1f(u.uPx, px); gl.uniform1f(u.uFocus, st.focus * (1 - e)); gl.uniform1f(u.uRip, st.rip); gl.uniform1f(u.uN, N); gl.uniform1f(u.uMax, (V.port ? 13 : 15) * V.dpr); gl.uniform1f(u.uTS, V.port ? 1.18 : 1.5); gl.uniform2f(u.uG, V.port ? 10 : 15, V.port ? 17 : 15); gl.uniform2f(u.uAt, G.cols, G.rows); gl.uniform1fv(u.uA, st.act); gl.uniform4fv(u.uSpot, st.spot); gl.uniform1iv(u.uTop, st.top); gl.uniform3fv(u.uEye, HOME().p);
-    [[G.atl, 'uAtl', 2], [G.atd, 'uAtd', 3]].forEach(([x, n, i]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u[n], i); }); gl.drawArrays(gl.POINTS, 0, N); }
+    pics(u); gl.drawArrays(gl.POINTS, 0, N); }
+  if (st.m < .12) { // 波と、打った言葉に合う5枚の、写真の面
+    const grid = V.port ? [10, 17] : [15, 15]; { const { p, u } = G.wave; gl.useProgram(p); base(G.wave); pics(u); gl.uniform1ui(u.uCnt, list.length); gl.uniform1f(u.uM, st.m); gl.uniform1f(u.uRip, st.rip); gl.uniform1f(u.uFocus, st.focus * (1 - e)); gl.uniform1f(u.uTS, V.port ? 1.18 : 1.5); gl.uniform2f(u.uG, ...grid); gl.uniform2f(u.uAt, G.cols, G.rows); gl.bindVertexArray(G.tv); gl.drawElementsInstanced(gl.TRIANGLES, G.tn, gl.UNSIGNED_INT, 0, grid[0] * (grid[1] + 1)); }
+    if (st.act.some(x => x > .8)) { const { p, u } = G.quad; gl.useProgram(p); base(G.quad); pics(u); gl.uniform1f(u.uM, st.m); gl.uniform1f(u.uHiOn, G.hiOn); gl.uniform2f(u.uAt, G.cols, G.rows); gl.uniform1fv(u.uA, st.act); gl.uniform4fv(u.uSpot, st.spot); gl.uniform1iv(u.uTop, st.top); gl.uniform3fv(u.uEye, HOME().p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(G.tv); gl.drawElementsInstanced(gl.TRIANGLES, G.tn, gl.UNSIGNED_INT, 0, 5); gl.disable(gl.BLEND); } }
   if (ink.length && live) { const { p, u } = G.txt; gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(G.qv); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3f(u.uCol, .965, .945, .9);
     ink = ink.filter(x => { const o = x.out ? (now - x.out) / 300 : 0; if (o >= 1) { gl.deleteTexture(x.t); return false; } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(u.uTx, 0); gl[x.flat ? 'disable' : 'enable'](gl.DEPTH_TEST); gl.uniform4fv(u.uBox, x.box); gl.uniform1f(u.uZ, x.z); gl.uniform1f(u.uOut, o); gl.uniform1f(u.uRev, CALM ? 1 : clamp((tm - x.a + .12) / Math.max(.45, (x.b - x.a) * .92), 0, 1)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; });
     gl.depthMask(true); gl.disable(gl.BLEND); }
@@ -332,7 +375,7 @@ function spots() {
   }
   S.forEach(([x, y, z], i) => { const D2 = i ? 5.2 : 4.4; for (let a = 0; a < 3; a++) st.spot[i * 4 + a] = H.p[a] + D2 * (fw[a] + rt[a] * x * tn * V.asp + up[a] * y * tn); st.spot[i * 4 + 3] = z * D2 * tn; });
 }
-function swap() { const o = st.next; if (!o || st.act[0] > .06) return; st.next = null; spots(); for (let i = 0; i < 5; i++) { st.top[i] = o[i] ?? 0; st.goal[i] = o[i] === undefined ? 0 : 1; } }
+function swap() { const o = st.next; if (!o || st.act[0] > .06) return; st.next = null; spots(); for (let i = 0; i < 5; i++) { st.top[i] = o[i] ?? 0; st.goal[i] = o[i] === undefined ? 0 : 1; } sharpen(o[0]); }
 const meta = {}; const lineAt = r => meta[r.k + r.i] ?? 0;
 function pick(v) { const now = rank(v); if (!now) return null; ranked = now; const fresh = ranked.filter(r => !used.slice(-12).includes(r.k)); return fresh[0] && fresh[0].s > ranked[0].s - .12 ? fresh[0] : ranked[0]; }
 $('#ask').addEventListener('submit', e => { e.preventDefault(); submit('typed'); });
@@ -355,12 +398,14 @@ async function go(r, gift) {
   let d; try { d = await song(r.k); } catch { au.pause(); return toast(T[L].fail); }
   line0 = d.lines[r.i]?.[1] ?? 0; const from = st.m; if (from > .5) await new Promise(ok => { act = { kind: 'out', t0: performance.now(), from, s: st.solid, done: ok }; });
   ink.forEach(x => gl.deleteTexture(x.t)); ink = []; shown = -1; cur = d; d.i = r.i; frame(d);
-  for (const k of ['cov', 'dep']) gl.deleteTexture(G[k]); G.cov = tex(d.cover, true); G.dep = tex(d.depthImg); st.push = 0; act = { kind: 'in', t0: performance.now(), from: 0 };
+  for (const k of ['cov', 'dep']) gl.deleteTexture(G[k]); G.cov = tex(d.cover, true); G.dep = tex(d.depthImg); fine(d); st.push = 0; act = { kind: 'in', t0: performance.now(), from: 0 };
   if (au.currentTime > line0 - .45 && !au.paused) au.currentTime = Math.max(0, line0 - 1); // 読み込みに時間がかかった時は、頭の行からやり直す
   if (au.paused && !au.ended) au.play().catch(() => 0); // 読み込みの順番で止まっていたら、もう一度鳴らす
   label(); state('reply'); $('#shade').style.opacity = 1; track('preview_play', { song_title: d.title, song_key: d.key });
   history.replaceState(gift ? null : { mine: 1 }, '', `?s=${d.key}&l=${r.i}`); // 自分で聴いた印。打った言葉は残さない
 }
+/** 返事の写真は画面いっぱいに出るので、大きい版（2048）がある曲は、届いたら替える。切り替わりの動きの途中では替えない */
+function fine(d) { if (LEAN || !G.big.has(d.key) || st.S / world().h * cv.height < 1400) return; img(`../covers/${d.key}-2048.webp`).then(im => { const put = () => { if (cur !== d) return; if (act) return setTimeout(put, 200); gl.deleteTexture(G.cov); G.cov = tex(im, true); }; put(); }, () => 0); }
 const same = (a, b) => (a || '').toLowerCase().replace(/[^a-z0-9ぁ-龠]/g, '') === (b || '').toLowerCase().replace(/[^a-z0-9ぁ-龠]/g, '');
 function label() {
   const d = cur, t = T[L]; $('#said').textContent = asked ? t.said(asked) : ''; $('#tt').textContent = d.title; $('#te').textContent = L === 'ja' ? '' : [d.ro, d.titleEn].filter((x, i, a) => x && !same(x, d.title) && !(i && same(x, a[0]))).join(' — '); root.style.setProperty('--ac', d.accent); $('#other').style.visibility = brain ? '' : 'hidden'; // 頭脳が届くまで、次の歌は選べない
@@ -400,14 +445,15 @@ async function start() {
   if (!gl && !Q.has('lang') && !Q.has('s')) L = 'ja'; // 描けない端末（検索エンジンを含む）には、ページに書いてある日本語のまま見せる
   mine = !!history.state?.mine; words(); if (!gl) return bail();
   const [ix, a, z] = await Promise.all([get('songs.json'), img('atlas.webp'), img('atlas-d.webp')]); list = ix.songs;
-  G = { ix: Object.fromEntries(list.map((s, i) => [s[0], i])), cols: ix.cols, rows: ix.rows, atl: tex(a, false), atd: tex(z), cov: tex(), dep: tex(), pts: prog(PV, PF), mesh: prog(MV, MF), txt: prog(TV, TF), nv: gl.createVertexArray() };
-  const phone = matchMedia('(pointer:coarse)').matches, n = phone ? 300 : 420, P = new Float32Array((n + 1) ** 2 * 2), I = new Uint32Array(n * n * 6); let q = 0; for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) { P[q++] = x / n; P[q++] = y / n; } q = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * (n + 1) + x; I.set([i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2], q); q += 6; }
+  G = { ix: Object.fromEntries(list.map((s, i) => [s[0], i])), cols: ix.cols, rows: ix.rows, big: new Set(ix.big || []), atl: atlas(a), atd: tex(z), hi: tex(), hiOn: 0, hiKey: '', wave: prog(SV, SF), quad: prog(QV, QF), cov: tex(), dep: tex(), pts: prog(PV, PF), mesh: prog(MV, MF), txt: prog(TV, TF), nv: gl.createVertexArray() };
+  const phone = PHONE, n = phone ? 300 : 420, P = new Float32Array((n + 1) ** 2 * 2), I = new Uint32Array(n * n * 6); let q = 0; for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) { P[q++] = x / n; P[q++] = y / n; } q = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * (n + 1) + x; I.set([i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2], q); q += 6; }
   const vao = (d, i) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); if (i) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW); } return v; };
   G.gv = vao(P, I); G.gn = I.length; G.qv = vao(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
+  { const k = phone ? 14 : 22, p = new Float32Array((k + 1) ** 2 * 2), x = new Uint32Array(k * k * 6); let a = 0; for (let j = 0; j <= k; j++) for (let i = 0; i <= k; i++) { p[a++] = i / k; p[a++] = j / k; } a = 0; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const c = j * (k + 1) + i; x.set([c, c + k + 1, c + 1, c + 1, c + k + 1, c + k + 2], a); a += 6; } G.tv = vao(p, x); G.tn = x.length; }
   N = NMAX = +Q.get('n') || (phone ? 320000 : 620000); size(); requestAnimationFrame(draw);
   open(); // 頭脳（1.4MB）は、いま出す歌の部品と電波を取り合わないように、その後で読む
-  const set = Promise.all(FIRST.map(learn)); (first ? set : Promise.resolve()).then(() => Promise.all([...cache.values()].map(p => p.catch(() => 0)))).then(loadBrain).then(() => { yes(); if (cur) { label(); if (asked) ranked = rank(asked) || []; } if ($('#w').value) glow($('#w').value.trim()); }).catch(no);
+  const set = Promise.all(FIRST.map(learn)); (first ? set : Promise.resolve()).then(() => Promise.all([...cache.values()].map(p => p.catch(() => 0)))).then(loadBrain).then(() => { yes(); if (!LEAN && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4032) img('atlas-l.webp').then(im => { gl.deleteTexture(G.atl); G.atl = atlas(im); }, () => 0); if (cur) { label(); if (asked) ranked = rank(asked) || []; } if ($('#w').value) glow($('#w').value.trim()); }).catch(no);
   const k = Q.get('s'); if (k && G.ix[k] !== undefined) { const i = +Q.get('l') || 0; $('#home').hidden = true; $('#gift').hidden = false; light([G.ix[k]]); song(k).catch(() => 0); get(`s/${k}.json`).then(d => { meta[k + i] = d.lines[i]?.[1] ?? 0; cue(k, Math.max(0, meta[k + i] - 1)); }).catch(() => 0); $('#giftB').onclick = () => { track('hero_cta', { cta: mine ? 'henka_replay' : 'henka_gift_open', song_key: k }); $('#gift').hidden = true; $('#home').hidden = false; go({ k, i }, !mine); mine = false; words(); }; }
 }
 start().catch(e => { console.error(e); G = null; bail(); });
-if (Q.has('debug')) window.__h = { st, au, think, feats, fnv, V, get ink() { return ink; }, get N() { return N; }, get cur() { return cur; } };
+if (Q.has('debug')) window.__h = { st, au, think, feats, fnv, V, get ink() { return ink; }, get N() { return N; }, get cur() { return cur; }, get G() { return G; } };
