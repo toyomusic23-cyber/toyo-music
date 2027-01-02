@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if(location.hostname==='toyomusic23-cyber.github.io')(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-52HK7VTJ');</script>
+<title>Toyo の廊下｜歩いて聴く、全98曲</title>
+<meta name="description" content="白い廊下の両側に、Toyo（とよ）の全曲のジャケットが並んでいます。歩くと、近づいた絵から曲が聞こえてきます。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://toyomusic23-cyber.github.io/toyo-music/walk/">
+<meta name="theme-color" content="#e9e8e3">
+<meta property="og:title" content="歩いて聴く、全98曲 — Toyo">
+<meta property="og:description" content="白い廊下を歩くと、近づいた絵から曲が聞こえてきます。">
+<meta property="og:image" content="https://toyomusic23-cyber.github.io/toyo-music/walk/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://toyomusic23-cyber.github.io/toyo-music/walk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Toyo">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="walk.css?v=1">
+</head>
+<body data-s="door">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header>
+  <a class="mark" href="../" aria-label="Toyo トップへ">Toyo</a>
+  <nav><button id="snd" type="button" hidden>音を消す</button><a href="../music/#music">一覧で見る</a></nav>
+</header>
+
+<main>
+  <section id="door">
+    <h1>歩いて聴く、<span id="n">98</span>曲。</h1>
+    <p>近づいた絵から、曲が聞こえてきます。</p>
+    <button id="enter" type="button" class="pill">音を出して歩く</button>
+    <button id="quiet" type="button" class="text">音なしで歩く</button>
+  </section>
+
+  <section id="hud" aria-label="廊下">
+    <p id="tip">上下になぞると進みます。絵を押すと前に立ちます。</p>
+    <button id="near" type="button"><span><b id="nt"></b><small id="nn"></small></span><em>前に立つ</em></button>
+    <input id="pos" type="range" min="0" max="1000" value="0" step="1" aria-label="廊下のどこにいるか">
+  </section>
+
+  <section id="card" aria-live="polite">
+    <p id="cn"></p>
+    <h2 id="ct"></h2>
+    <p id="ce"></p>
+    <p id="cl"></p>
+    <div class="bar"><i id="pg"></i></div>
+    <div class="ctl"><button id="prev" type="button">前の曲</button><button id="pp" type="button">とめる</button><button id="next" type="button">次の曲</button></div>
+    <a id="sp" class="pill" target="_blank" rel="noopener">Spotify で聴く</a>
+    <div class="sub"><button id="back" type="button">廊下に戻る</button><a id="ly">歌詞を読む</a></div>
+  </section>
+</main>
+<p id="nogl" hidden>この端末では廊下を表示できません。<a href="../music/#music">98曲の一覧で聴く</a></p>
+<noscript><p class="nojs">このページは JavaScript で動きます。<a href="../music/#music">全曲の一覧はこちら</a></p></noscript>
+<script src="../js/songs.js?v=53"></script>
+<script src="walk.js?v=1"></script>
+</body>
+</html>
