@@ -132,6 +132,9 @@ html.js:not(.revisit) .now{animation:fade .8s var(--ease) .4s both}
 .dot.spotify{background:#1db954}.dot.apple{background:#fc3c44}.dot.youtube{background:#ff3b3b}.dot.amazon{background:#22b6c6}.dot.instagram{background:#e1306c}
 .svc-wait{font-size:13px;color:var(--dim)}
 .icon-btn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line-2);font-size:14px}
+/* 小さい文字のリンクは、見た目はそのままで押せる範囲だけ広げる */
+.text-link,.song-crumb a,.bar-lang{position:relative}
+.text-link::after,.song-crumb a::after,.bar-lang::after{content:"";position:absolute;inset:-12px -10px}
 .text-link{font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
 .text-link:hover{color:var(--paper)}
 
@@ -197,13 +200,22 @@ main{position:relative}
 
 /* ALL RELEASES */
 .view-switch{display:flex;border:1px solid var(--line-2)}
-.view-switch button{font-size:13px;font-weight:700;padding:8px 14px;color:var(--dim)}
+.view-switch button{font-size:13px;font-weight:700;min-height:44px;padding:8px 14px;color:var(--dim)}
 .view-switch button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.song-search{display:flex;align-items:center;gap:10px;max-width:520px;min-height:50px;margin-bottom:14px;padding:0 6px 0 14px;border:1px solid var(--line-2);background:var(--ink-2)}
+html:not(.js) .song-search{display:none}
+.song-search:focus-within{border-color:var(--paper)}
+.song-search svg{flex:none;width:20px;height:20px;color:var(--dim)}
+.song-search input{flex:1;min-width:0;height:48px;border:0;border-radius:0;background:none;color:var(--paper);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.song-search input:focus-visible{outline:none;box-shadow:none}
+.song-search input::placeholder{color:var(--dim);opacity:1}
+.song-search button{flex:none;width:44px;height:44px;font-size:22px;line-height:1;color:var(--dim)}
+.no-hit{padding:12px 0 20px;color:var(--dim);font-size:15px;line-height:2}
 .chip-row{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .chip-row .chip-play{flex:0 0 auto}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-6px calc(var(--gut) * -1) -6px 0;padding:6px var(--gut) 6px 2px;flex:1;min-width:0}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;font-size:13px;font-weight:700;padding:8px 14px;border:1px solid var(--line-2);border-radius:999px;white-space:nowrap}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:13px;font-weight:700;padding:8px 14px;border:1px solid var(--line-2);border-radius:999px;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .chip-play{border-color:var(--paper);color:var(--paper)}
 

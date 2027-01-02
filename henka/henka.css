@@ -32,17 +32,20 @@ h1 span+span{margin-top:2.15em}
 [lang=en] h1{writing-mode:horizontal-tb;left:var(--l);right:var(--r);font:italic 400 clamp(56px,18vw,96px)/.94 var(--lat);letter-spacing:-.03em}
 [lang=en] h1 span+span{margin-top:.12em}
 form{position:absolute;left:var(--l);right:var(--r);bottom:var(--b);pointer-events:none}
-.chips{display:flex;gap:8px 20px;flex-wrap:wrap;margin-bottom:14px}
-.chips button{font:800 17px/1.3 var(--min);padding:9px 0;color:var(--kami);border-bottom:1px solid var(--hair)}
-[lang=en] .chips button{font:italic 400 21px/1.2 var(--lat)}
-.line{display:flex;align-items:flex-end;border-bottom:2px solid var(--kami);transition:box-shadow .2s}
+/* 押せる物は、枠か白地で「ボタンの形」にする（2027-01-02 Toyo「ボタンのわかりやすさ」。文字だけだと見出しに見えた） */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button,.more button{min-height:44px;border:1px solid rgba(244,239,228,.55);border-radius:99px;background:rgba(7,7,8,.5);color:var(--kami);white-space:nowrap}
+.chips button{font:800 15px/1 var(--min);padding:0 14px}
+.chips button:hover,.more button:hover{border-color:var(--kami);background:rgba(7,7,8,.75)}
+.chips button:active,.more button:active,.pill:active,#go:active{opacity:.7}
+[lang=en] .chips button{font:italic 400 20px/1 var(--lat)}
+.line{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--kami);transition:box-shadow .2s}
 .line:focus-within{box-shadow:0 3px 0 var(--kami)}
 input:focus-visible{outline:0}
-input{flex:1;min-width:0;background:none;border:0;border-radius:0;outline:0;color:var(--kami);font:800 22px/1.3 var(--min);padding:12px 0 13px;caret-color:var(--kami);-webkit-appearance:none;appearance:none}
-[lang=en] input{font:italic 400 28px/1.2 var(--lat)}
+input{flex:1;min-width:0;background:none;border:0;border-radius:0;outline:0;color:var(--kami);font:800 clamp(16px,calc((100vw - 142px)/11.2),22px)/1.3 var(--min);padding:12px 0 13px;caret-color:var(--kami);-webkit-appearance:none;appearance:none}
+[lang=en] input{font:italic 400 clamp(18px,calc((100vw - 150px)/8.8),28px)/1.2 var(--lat)}
 input::placeholder{color:var(--dim);opacity:1}
-#go{flex:none;font:800 20px/1 var(--min);padding:14px 0 17px 18px}
-[lang=en] #go{font:italic 400 24px/1 var(--lat)}
+#go{flex:none;min-height:44px;margin-bottom:6px;padding:0 20px;border-radius:99px;background:var(--kami);color:#0b0b0c;font:700 16px/1 var(--goth)}
 .note{margin-top:11px;font-size:12px;color:var(--dim);line-height:1.6}
 #go[aria-busy]{animation:busy .8s ease-in-out infinite alternate}
 @keyframes busy{to{opacity:.35}}
@@ -67,12 +70,13 @@ input::placeholder{color:var(--dim);opacity:1}
 .bar i{display:block;height:100%;background:var(--ac);transform:scaleX(0);transform-origin:0 0}
 .acts{grid-column:1/-1}
 .acts .pill{width:100%}
-.more{display:flex;justify-content:space-between;gap:6px 18px;margin-top:8px;font-size:14px;flex-wrap:wrap}
-.more button{padding:11px 0}
-.svc{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
-.svc a{padding:7px 0}
-@media (max-width:374px){.more{gap:6px 8px;font-size:13px}.svc{gap:4px 6px;font-size:11px}.svc a{padding:8px 0}}
-@media (max-width:389px){[lang=en] .svc{gap:4px 6px;font-size:11px}[lang=en] .svc a{padding:8px 0}} /* 幅360でも、どちらも1段に収める */
+.more{display:flex;gap:8px;margin-top:10px;font-size:13px}
+.more button{flex:1 1 auto;padding:0 6px}
+.svc{display:flex;justify-content:space-between;gap:0 10px;flex-wrap:wrap;font-size:12.5px;color:var(--kami);margin-top:2px}
+.svc a{padding:12px 0;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:4px}
+.svc a:hover{text-decoration-color:currentColor}
+@media (max-width:389px){.chips button{font-size:14px;padding:0 11px}.svc{font-size:12px;gap:0 6px}[lang=en] .svc{font-size:11px}}
+@media (max-width:374px){.chips{gap:6px}.chips button{font-size:13px;padding:0 9px}.more{gap:6px;font-size:12px}.more button{padding:0 2px}.svc{font-size:11px}} /* 幅360でも、どちらも1段に収める */
 
 #gift{display:grid;place-content:end center;justify-items:center;gap:30px;text-align:center;z-index:4;padding:24px 24px max(9vh,48px)}
 #gift p{font:800 clamp(27px,7.4vw,46px)/1.45 var(--min);white-space:pre-line;text-wrap:balance}
@@ -100,6 +104,7 @@ input::placeholder{color:var(--dim);opacity:1}
   [lang=en] h1{top:auto;transform:none;bottom:calc(var(--b) + 208px);font-size:clamp(64px,min(11vw,19vh),190px)}
   form{right:auto;width:min(620px,52vw)}
   input{font-size:32px}
+  #go{min-height:52px;padding:0 30px;font-size:18px;margin-bottom:8px}
   [lang=en] input{font-size:36px}
   #shade{background:linear-gradient(to top,rgba(7,7,8,.82) 0,rgba(7,7,8,.3) 24%,rgba(7,7,8,0) 46%)}
   .foot{grid-template-columns:auto auto 1fr auto;gap:0 26px;align-items:center}
@@ -108,7 +113,8 @@ input::placeholder{color:var(--dim);opacity:1}
   .bar{order:2;grid-column:auto;margin:0}
   .acts{order:3;grid-column:auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 26px}
   .acts .pill{width:auto}
-  .more{margin:0;flex-wrap:nowrap;white-space:nowrap}
+  .more{margin:0;font-size:14px}
+  .more button{padding:0 16px}
   .svc{width:0;min-width:100%;justify-content:flex-start;gap:0 22px}
   #sub{font-size:38px;margin-bottom:22px}
   #said{font-size:19px;top:calc(var(--t) + 62px)}
@@ -116,9 +122,10 @@ input::placeholder{color:var(--dim);opacity:1}
 @media (min-aspect-ratio:1/1) and (max-width:1180px){.more #other{display:none}}
 @media (max-height:560px) and (min-aspect-ratio:1/1){
   :root{--l:max(28px,env(safe-area-inset-left));--r:max(28px,env(safe-area-inset-right));--b:14px;--t:16px}
+  [lang=en] h1{bottom:calc(var(--b) + 152px);font-size:min(56px,15vh)} /* 横向きのスマホで、上の案内に重ねない */
   .note{margin-top:4px;font-size:11px}.chips{margin-bottom:4px}
   .foot{gap:0 12px}.song h2{font-size:20px}.bar{display:none}
-  .acts{gap:0 18px;grid-column:3/-1;justify-self:end}.acts .pill{min-height:42px;padding:0 18px;font-size:14px}.more{gap:16px;font-size:13px}.svc{gap:0 16px;font-size:11px}
+  .acts{gap:0 18px;grid-column:3/-1;justify-self:end}.acts .pill{min-height:42px;padding:0 18px;font-size:14px}.more{gap:8px;font-size:12px}.more button{min-height:42px;padding:0 10px}.svc{gap:0 16px;font-size:11px;margin:0}.svc a{padding:6px 0}#go{min-height:44px;margin-bottom:4px;font-size:16px;padding:0 24px}input{font-size:26px}
   [data-s=home] #shade{background:linear-gradient(to top,rgba(7,7,8,.88) 0,rgba(7,7,8,.6) 36%,rgba(7,7,8,0) 62%)}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}

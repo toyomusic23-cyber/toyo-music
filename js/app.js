@@ -705,6 +705,47 @@
     const s = byKey.get(k); dl({ event: 'song_view', song_title: s ? s.title : '', song_key: k, location: 'grid' });
   }), { threshold: 0.5 }) : null;
 
+  /* 曲名でさがす。ひらがな・カタカナ・ローマ字・英題でも当たる（読みと英題は、入力欄に触れた時に henka/songs.json から読む） */
+  const songQ = $('#songQ'), songQx = $('#songQx'), noHit = $('#noHit'), yomi = new Map();
+  const KANA = Object.fromEntries('あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ゔvu'.split(' ').map(x => [x[0], x.slice(1)]));
+  const SMALL = { ゃ: 'ya', ゅ: 'yu', ょ: 'yo', ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o' };
+  const plain = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[\s'’"“”!?.,、。・&\-〜~()「」]/g, '');
+  /** かなをローマ字にし、長音と打ち方の違い（si と shi など）をそろえる */
+  const sound = t => {
+    let o = '', small = false;
+    for (const c of plain(t)) {
+      if (c === 'っ') { small = true; continue; }
+      if (c === 'ー') continue;
+      if (SMALL[c]) { o = o.replace(/[aiueo]$/, '') + (/(sh|ch|j)i$/.test(o) ? SMALL[c].slice(-1) : SMALL[c]); continue; }
+      const r = KANA[c] || c; o += (small ? r[0] : '') + r; small = false;
+    }
+    return o.replace(/ou/g, 'o').replace(/([aiueo])\1+/g, '$1').replace(/(^|[^s])si/g, '$1shi').replace(/ti/g, 'chi').replace(/tu/g, 'tsu').replace(/(^|[^cs])hu/g, '$1fu');
+  };
+  function hit(s) {
+    const q = songQ && !EDIT ? plain(songQ.value) : ''; if (!q) return true;
+    const names = [s.title, ...(yomi.get(s.key) || [])].filter(Boolean);
+    return names.some(t => plain(t).includes(q)) || (!/[一-龠]/.test(q) && sound(q) !== '' && names.some(t => sound(t).includes(sound(q))));
+  }
+  function searchSongs() {
+    const q = songQ.value.trim(); songQx.hidden = !songQ.value;
+    if (q && state.scene !== 'all') { state.scene = 'all'; renderChips(); chips.scrollLeft = 0; $$('[data-scene]').forEach(b => b.setAttribute('aria-pressed', 'false')); }   // さがす時は全曲から
+    renderCatalog();
+    const n = lists.grid.length, none = !!q && !n; noHit.hidden = !none;
+    $('#songHits').textContent = q ? (n ? `${n}曲見つかりました` : '見つかりませんでした') : '';
+    if (none) noHit.innerHTML = `「${esc(q)}」の曲は見つかりませんでした。<br><a class="text-link" href="${ROOT}">ひとこと打って、歌で返してもらう ›</a>`;
+  }
+  if (songQ && EDIT) $('#songSearch').hidden = true;
+  else if (songQ) {
+    let asked = false;
+    songQ.addEventListener('focus', () => {
+      if (asked) return; asked = true;
+      fetch(`${ROOT}henka/songs.json`).then(r => r.json()).then(d => { d.songs.forEach(([k, , en, ro]) => yomi.set(k, [ro, en])); if (songQ.value) searchSongs(); }).catch(() => { asked = false; });
+    });
+    songQ.addEventListener('input', searchSongs);
+    $('#songSearch').addEventListener('submit', e => { e.preventDefault(); songQ.blur(); });
+    songQx.addEventListener('click', () => { songQ.value = ''; searchSongs(); songQ.focus(); });
+  }
+
   function renderChips() {
     if (!chips) return;
     const keys = Object.keys(SCN);
@@ -715,7 +756,7 @@
   }
   function renderCatalog() {
     if (!catalog) return;
-    const list = allSongs().filter(s => state.scene === 'all' || (s.scene || []).includes(state.scene));
+    const list = allSongs().filter(s => (state.scene === 'all' || (s.scene || []).includes(state.scene)) && hit(s));
     lists.grid = list; lists.all = list;
     catalog.dataset.view = state.view;
     catalog.innerHTML = list.map(s => cardHTML(s, 'grid')).join('');
@@ -728,6 +769,7 @@
   }
   function setScene(k, fromTile) {
     state.scene = SCN[k] ? k : 'all';
+    if (songQ) { songQ.value = ''; songQx.hidden = noHit.hidden = true; }   // 場面を選んだら、さがす文字は消す
     const hadFocus = chips && chips.contains(document.activeElement);
     renderChips(); renderCatalog();
     const chosen = chips && chips.querySelector(`[data-chip="${state.scene}"]`);
