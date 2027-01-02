@@ -95,12 +95,19 @@
   /* ---------- MV: ループは無音で自動（動きを止める設定では出さない）・本編は押した時だけ音つきで ---------- */
   const MVS = typeof MV !== 'undefined' ? MV : {};
   const mmss = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  // 細かい画面だけ繰り返し動画の大きい版（2304）を使う。遅い回線は今までの版・読めなければ今までの版へ戻す
+  const slowNet = /2g|3g/.test((navigator.connection && navigator.connection.effectiveType) || '');
+  const mvBig = () => !slowNet && Math.min(innerWidth, 1144) * (window.devicePixelRatio || 1) > 1400;
+  document.addEventListener('error', e => {
+    const v = e.target;
+    if (v.classList && v.classList.contains('mv-loop') && /-loop-l\.mp4/.test(v.src)) { v.src = v.src.replace('-loop-l.mp4', '-loop.mp4'); v.play().catch(() => {}); }
+  }, true);
   const mvFrame = (s, loc) => {
     const m = MVS[s.key]; if (!m) return '';
     const loop = !reduce && !saveData && !motionOff;
     return `<div class="mv-frame" data-mv="${s.key}" style="aspect-ratio:${m.w}/${m.h}">
       <img class="mv-poster" src="${ROOT}media/mv-${s.key}.webp" alt="" decoding="async">
-      ${loop ? `<video class="mv-loop" src="${ROOT}media/mv-${s.key}-loop.mp4" muted playsinline loop autoplay preload="metadata" aria-hidden="true" tabindex="-1"></video>` : ''}
+      ${loop ? `<video class="mv-loop" src="${ROOT}media/mv-${s.key}-loop${m.big && mvBig() ? '-l' : ''}.mp4" muted playsinline loop autoplay preload="metadata" aria-hidden="true" tabindex="-1"></video>` : ''}
       <button class="mv-play" type="button" data-mv-play="${s.key}" data-loc="${loc}" aria-label="${say(`MV を見る ${mmss(m.sec)}（${esc(s.title)}・音が出ます）`, `Watch the music video, ${mmss(m.sec)} (${esc(s.title)}, with sound)`)}"><span class="mv-play-i">${ICON_PLAY}</span><span class="mv-play-t">${say('MV を見る', 'Watch the MV')}<span class="mv-dur">${mmss(m.sec)}</span></span></button>
     </div>`;
   };
@@ -551,7 +558,13 @@
   };
   const startHero = () => {
     const portrait = matchMedia('(max-aspect-ratio: 4/5)').matches;
-    heroVideo.src = `${ROOT}media/hero-${MOMENT}-${portrait && hv.port !== false ? 'port' : 'land'}.mp4`;
+    const kind = portrait && hv.port !== false ? 'port' : 'land', base = `${ROOT}media/hero-${MOMENT}-${kind}`;
+    // 画面の細かさが足りない時だけ大きい版（2880／1440）。遅い回線は今までの版・再生できない端末は今までの版へ戻す
+    const box = heroMedia.getBoundingClientRect(), ar = kind === 'port' ? 9 / 16 : 16 / 9;
+    const need = Math.max(box.width, box.height * ar) * (window.devicePixelRatio || 1);
+    const big = hv.big && need > (kind === 'port' ? 1080 : 1920) && !slowNet;
+    if (big) heroVideo.addEventListener('error', () => { heroVideo.src = `${base}.mp4`; heroVideo.play().catch(() => {}); }, { once: true });
+    heroVideo.src = `${base}${big ? '-l' : ''}.mp4`;
     heroVideo.addEventListener('playing', () => heroVideo.classList.add('is-on'), { once: true });
     heroVideo.play().catch(() => {});
     watchVideo(heroVideo);
